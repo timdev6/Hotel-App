@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:csc322_starter_app/models/room_data.dart';
+import 'package:csc322_starter_app/screens/general/screen_room.dart';
 
 class Cards extends StatelessWidget {
-    const Cards({super.key, required this.onTap});
-  
-  final VoidCallback onTap;
+  const Cards({super.key, required this.room});
+
+  final RoomData room;
 
   @override
   Widget build(BuildContext context) {
@@ -14,18 +16,63 @@ class Cards extends StatelessWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         child: InkWell(
-          onTap: onTap,
+          onTap: () => Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (context) => Rooms(room: room),
+            ),
+          ),
           borderRadius: BorderRadius.circular(8),
           child: Ink(
             decoration: BoxDecoration(
-              color: Colors.grey[300],
+              color: const Color.fromARGB(255, 190, 198, 162),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Center(
-              child: Text(
-                'Booking Placeholder',
-                style: TextStyle(fontSize: 18, color: Colors.grey[700]),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Room Image
+                Expanded(
+                  child: room.imageUrl.isNotEmpty
+                      ? ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                          child: Image.network(
+                            room.imageUrl,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, progress) {
+                              if (progress == null) return child;
+                              return const Center(child: CircularProgressIndicator());
+                            },
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                // Room Details
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        room.name,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '\$${room.price.toStringAsFixed(2)} / night',
+                        style: const TextStyle(
+                          color: Colors.black54,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text('${room.beds} Beds • ${room.bathrooms} Bathrooms'),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
