@@ -17,6 +17,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
+// Required for calendar_date_picker2 localization support
+import 'package:flutter_localizations/flutter_localizations.dart';
+
 // App relative file imports
 import 'screens/general/screen_profile.dart';
 import 'screens/general/screen_home.dart';
@@ -72,7 +75,7 @@ class MyApp extends ConsumerStatefulWidget {
 
 //////////////////////////////////////////////////////////////////////////
 // The actual STATE which is managed by the above widget.
-//////////////////////////////////////////////////////////////////////////
+////////////////////////////////0//////////////////////////////////////////
 class _MyAppState extends ConsumerState<MyApp> {
   // The "instance variables" managed in this state
   // NONE
@@ -111,6 +114,15 @@ class _MyAppState extends ConsumerState<MyApp> {
       darkTheme: darkTheme,
       themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
       debugShowCheckedModeBanner: false,
+      // Added localizations delegates required by calendar_date_picker2
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en', ''),
+      ],
     );
   }
 }

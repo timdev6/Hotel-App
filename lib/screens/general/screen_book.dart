@@ -15,11 +15,124 @@ class _ScreenBookState extends State<ScreenBook> {
     onRoomsRouteChanged: _handleRoomsRouteChanged,
   );
   bool _showingRooms = false;
+  late DateTime _checkInDate = DateUtils.dateOnly(DateTime.now());
+  late DateTime _checkOutDate = _checkInDate.add(const Duration(days: 7));
+  int _guests = 2;
 
   void _handleRoomsRouteChanged(bool showingRooms) {
     if (_showingRooms != showingRooms) {
       setState(() => _showingRooms = showingRooms);
     }
+  }
+
+  // Opens a compact native date picker for Check-In
+  Future<void> _selectCheckInDate(BuildContext localContext) async {
+    final rootContext = Navigator.of(localContext, rootNavigator: true).context;
+    final today = DateUtils.dateOnly(DateTime.now());
+
+    final picked = await showDatePicker(
+      context: rootContext,
+      useRootNavigator: true,
+      initialDate: _checkInDate.isBefore(today) ? today : _checkInDate,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 365 * 5)),
+    );
+
+    if (picked != null) {
+      setState(() {
+        _checkInDate = DateUtils.dateOnly(picked);
+        // Automatically push check-out forward if it's no longer after check-in
+        if (!_checkOutDate.isAfter(_checkInDate)) {
+          _checkOutDate = _checkInDate.add(const Duration(days: 1));
+        }
+      });
+    }
+  }
+
+  // Opens a compact native date picker for Check-Out
+  Future<void> _selectCheckOutDate(BuildContext localContext) async {
+    final rootContext = Navigator.of(localContext, rootNavigator: true).context;
+    final minCheckOut = _checkInDate.add(const Duration(days: 1));
+
+    final picked = await showDatePicker(
+      context: rootContext,
+      useRootNavigator: true,
+      initialDate: _checkOutDate.isBefore(minCheckOut) ? minCheckOut : _checkOutDate,
+      firstDate: minCheckOut,
+      lastDate: minCheckOut.add(const Duration(days: 365 * 5)),
+    );
+
+    if (picked != null) {
+      setState(() {
+        _checkOutDate = DateUtils.dateOnly(picked);
+      });
+    }
+  }
+
+  // Opens a compact dialog to pick guest count
+  Future<void> _selectGuests(BuildContext localContext) async {
+    final rootContext = Navigator.of(localContext, rootNavigator: true).context;
+    int tempGuests = _guests;
+
+    await showDialog(
+      context: rootContext,
+      useRootNavigator: true,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Select Guests'),
+              content: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.remove_circle_outline),
+                    onPressed: tempGuests > 1
+                        ? () => setDialogState(() => tempGuests--)
+                        : null,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      '$tempGuests',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.add_circle_outline),
+                    onPressed: tempGuests < 20
+                        ? () => setDialogState(() => tempGuests++)
+                        : null,
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    setState(() => _guests = tempGuests);
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('Done'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  String _formatDate(DateTime date) {
+    final month = date.month.toString().padLeft(2, '0');
+    final day = date.day.toString().padLeft(2, '0');
+    return '${date.year}-$month-$day';
   }
 
   @override
@@ -39,9 +152,8 @@ class _ScreenBookState extends State<ScreenBook> {
           observers: [_navigatorObserver],
           onGenerateRoute: (settings) => MaterialPageRoute<void>(
             settings: settings,
-            builder: (context) => Column(
+            builder: (routeContext) => Column(
               children: [
-                // Header search parameters bar
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -50,19 +162,29 @@ class _ScreenBookState extends State<ScreenBook> {
                   decoration: const BoxDecoration(
                     color: Color.fromARGB(255, 190, 198, 162),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      _Item(label: 'CHECK-IN', value: '2024-06-10'),
-                      SizedBox(width: 12),
-                      _Item(label: 'CHECK-OUT', value: '2024-06-17'),
-                      SizedBox(width: 12),
-                      _Item(label: 'GUESTS', value: '2'),
+                      _Item(
+                        label: 'CHECK-IN',
+                        value: _formatDate(_checkInDate),
+                        onTap: () => _selectCheckInDate(routeContext),
+                      ),
+                      const SizedBox(width: 12),
+                      _Item(
+                        label: 'CHECK-OUT',
+                        value: _formatDate(_checkOutDate),
+                        onTap: () => _selectCheckOutDate(routeContext),
+                      ),
+                      const SizedBox(width: 12),
+                      _Item(
+                        label: 'GUESTS',
+                        value: '$_guests',
+                        onTap: () => _selectGuests(routeContext),
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 10),
-                
-                // Dynamically fetch and list all available rooms
                 Expanded(
                   child: FutureBuilder<List<RoomData>>(
                     future: RoomData.fetchAvailableRooms(),
@@ -72,13 +194,17 @@ class _ScreenBookState extends State<ScreenBook> {
                       }
 
                       if (snapshot.hasError) {
-                        return const Center(child: Text('Failed to load available rooms'));
+                        return const Center(
+                          child: Text('Failed to load available rooms'),
+                        );
                       }
 
                       final rooms = snapshot.data ?? [];
 
                       if (rooms.isEmpty) {
-                        return const Center(child: Text('No available rooms found.'));
+                        return const Center(
+                          child: Text('No available rooms found.'),
+                        );
                       }
 
                       return ListView.builder(
@@ -88,9 +214,7 @@ class _ScreenBookState extends State<ScreenBook> {
                           final room = rooms[index];
                           return Padding(
                             padding: const EdgeInsets.only(top: 10),
-                            child: Cards(
-                              room: room,
-                            ),
+                            child: Cards(room: room),
                           );
                         },
                       );
@@ -114,7 +238,7 @@ class _RoomsNavigatorObserver extends NavigatorObserver {
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);
-    if (previousRoute != null) {
+    if (route is PageRoute<dynamic> && previousRoute != null) {
       onRoomsRouteChanged(true);
     }
   }
@@ -122,7 +246,7 @@ class _RoomsNavigatorObserver extends NavigatorObserver {
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPop(route, previousRoute);
-    if (previousRoute != null) {
+    if (route is PageRoute<dynamic> && previousRoute != null) {
       onRoomsRouteChanged(false);
     }
   }
@@ -131,21 +255,16 @@ class _RoomsNavigatorObserver extends NavigatorObserver {
 class _Item extends StatelessWidget {
   final String label;
   final String value;
+  final VoidCallback? onTap;
 
-  const _Item({required this.label, required this.value});
+  const _Item({required this.label, required this.value, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: Colors.grey.shade300,
-            width: 1,
-          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.03),
@@ -154,25 +273,48 @@ class _Item extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.5,
-                color: Colors.grey,
-              ),
+        child: TextButton(
+          onPressed: onTap,
+          style: TextButton.styleFrom(
+            alignment: Alignment.centerLeft,
+            backgroundColor: Colors.white,
+            disabledBackgroundColor: Colors.white,
+            foregroundColor: Colors.black87,
+            disabledForegroundColor: Colors.black87,
+            minimumSize: Size.zero,
+            padding: const EdgeInsets.all(12),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: Colors.grey.shade300, width: 1),
             ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                    color: Colors.grey,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
