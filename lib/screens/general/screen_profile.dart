@@ -22,6 +22,7 @@ import 'package:go_router/go_router.dart';
 import '../../providers/provider_user_profile.dart';
 import '../settings/screen_profile_edit.dart';
 import '../settings/screen_settings.dart';
+import 'screen_points.dart';
 
 //////////////////////////////////////////////////////////////////////////
 // StateFUL widget which manages state. Simply initializes the state object.
@@ -86,9 +87,8 @@ class _ScreenProfileState extends ConsumerState<ScreenProfile> {
           Center(child: Text(profile.email)),
           const SizedBox(height: 16),
           Card(
-            // fix before vid
             child: InkWell(
-              onTap: () {},
+              onTap: () => context.push(ScreenPoints.routeName),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -139,6 +139,12 @@ class _ScreenProfileState extends ConsumerState<ScreenProfile> {
             onTap: () {},
           ),
 
+          ListTile(
+            leading: const Icon(Icons.card_giftcard),
+            title: const Text('Points & Rewards'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(ScreenPoints.routeName),
+          ),
           
           ListTile(
             leading: const Icon(Icons.edit),

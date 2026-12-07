@@ -16,7 +16,9 @@ import 'dart:async';
 // Flutter external package imports
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../../providers/provider_user_profile.dart';
+import 'screen_points.dart';
 
 // App relative file imports
 import '../../util/message_display/snackbar.dart';
@@ -77,7 +79,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
     final profile = ref.watch(providerUserProfile).profile;
     final String firstName = profile.firstName;
     final String fullName = '${profile.firstName} ${profile.lastName}';
-    const int points = 0;
+    const points = 0;
 
     return Scaffold(
       body: ListView(
@@ -100,7 +102,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
           const SizedBox(height: 16),
           Card(
             child: InkWell(
-              onTap: () {},
+              onTap: () => context.push(ScreenPoints.routeName),
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -123,7 +125,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                         Text('5,000 pts to Gold'),
                         Spacer(),
                         
-                        Text('View Rewards >'),
+                        Text('View Points >'),
                       ],
                     ),
                   ],
