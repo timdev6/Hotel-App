@@ -9,6 +9,9 @@ class ScreenPoints extends StatelessWidget {
   Widget build(BuildContext context) {
     const points = 0;
 
+
+    //
+    
     return Scaffold(
       appBar: AppBar(title: const Text('Points & Rewards')),
       body: ListView(
@@ -16,11 +19,13 @@ class ScreenPoints extends StatelessWidget {
         children: [
           Card(
             child: Padding(
+              
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
+                    
                     children: [
                       const Icon(Icons.card_giftcard, size: 28),
                       const SizedBox(width: 8),
@@ -28,8 +33,8 @@ class ScreenPoints extends StatelessWidget {
                         'Silver Member',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
-                    ],
-                  ),
+                      ],
+                    ),
                   const SizedBox(height: 20),
                   Text(
                     '$points points',
@@ -43,8 +48,8 @@ class ScreenPoints extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
+                ),
               ),
-            ),
           ),
           const SizedBox(height: 24),
           Text('Ways to earn', style: Theme.of(context).textTheme.titleLarge),
@@ -63,8 +68,8 @@ class ScreenPoints extends StatelessWidget {
                   title: Text('Dine with us'),
                   subtitle: Text('Earn points on eligible dining.'),
                 ),
-              ],
-            ),
+                ],
+              ),
           ),
           const SizedBox(height: 24),
           Text(
@@ -80,8 +85,8 @@ class ScreenPoints extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
+          ],
+        ),
+      );
+    }
 }
