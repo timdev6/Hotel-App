@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+// points screen for hotel app final
+// shows points, how to earn points and current status
+
 class ScreenPoints extends StatelessWidget {
   static const routeName = '/points';
 
