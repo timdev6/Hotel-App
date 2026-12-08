@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:csc322_starter_app/models/room_data.dart';
 import 'package:csc322_starter_app/widgets/booking/cards.dart';
 
@@ -25,46 +26,31 @@ class _ScreenBookState extends State<ScreenBook> {
     }
   }
 
-  // Opens a compact native date picker for Check-In
-  Future<void> _selectCheckInDate(BuildContext localContext) async {
+  Future<void> _selectStayDates(BuildContext localContext) async {
     final rootContext = Navigator.of(localContext, rootNavigator: true).context;
     final today = DateUtils.dateOnly(DateTime.now());
-
-    final picked = await showDatePicker(
+    final picked = await showCalendarDatePicker2Dialog(
       context: rootContext,
-      useRootNavigator: true,
-      initialDate: _checkInDate.isBefore(today) ? today : _checkInDate,
-      firstDate: today,
-      lastDate: today.add(const Duration(days: 365 * 5)),
+      config: CalendarDatePicker2WithActionButtonsConfig(
+        calendarType: CalendarDatePicker2Type.range,
+        firstDate: today,
+        lastDate: today.add(const Duration(days: 365 * 5)),
+        currentDate: today,
+        rangeBidirectional: false,
+        selectedDayHighlightColor: Theme.of(rootContext).colorScheme.primary,
+      ),
+      dialogSize: const Size(325, 410),
+      value: [_checkInDate, _checkOutDate],
     );
 
-    if (picked != null) {
+    if (picked != null &&
+        picked.length >= 2 &&
+        picked[0] != null &&
+        picked[1] != null &&
+        picked[1]!.isAfter(picked[0]!)) {
       setState(() {
-        _checkInDate = DateUtils.dateOnly(picked);
-        // Automatically push check-out forward if it's no longer after check-in
-        if (!_checkOutDate.isAfter(_checkInDate)) {
-          _checkOutDate = _checkInDate.add(const Duration(days: 1));
-        }
-      });
-    }
-  }
-
-  // Opens a compact native date picker for Check-Out
-  Future<void> _selectCheckOutDate(BuildContext localContext) async {
-    final rootContext = Navigator.of(localContext, rootNavigator: true).context;
-    final minCheckOut = _checkInDate.add(const Duration(days: 1));
-
-    final picked = await showDatePicker(
-      context: rootContext,
-      useRootNavigator: true,
-      initialDate: _checkOutDate.isBefore(minCheckOut) ? minCheckOut : _checkOutDate,
-      firstDate: minCheckOut,
-      lastDate: minCheckOut.add(const Duration(days: 365 * 5)),
-    );
-
-    if (picked != null) {
-      setState(() {
-        _checkOutDate = DateUtils.dateOnly(picked);
+        _checkInDate = DateUtils.dateOnly(picked[0]!);
+        _checkOutDate = DateUtils.dateOnly(picked[1]!);
       });
     }
   }
@@ -167,13 +153,13 @@ class _ScreenBookState extends State<ScreenBook> {
                       _Item(
                         label: 'CHECK-IN',
                         value: _formatDate(_checkInDate),
-                        onTap: () => _selectCheckInDate(routeContext),
+                        onTap: () => _selectStayDates(routeContext),
                       ),
                       const SizedBox(width: 12),
                       _Item(
                         label: 'CHECK-OUT',
                         value: _formatDate(_checkOutDate),
-                        onTap: () => _selectCheckOutDate(routeContext),
+                        onTap: () => _selectStayDates(routeContext),
                       ),
                       const SizedBox(width: 12),
                       _Item(

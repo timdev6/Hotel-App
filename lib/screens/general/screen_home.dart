@@ -17,6 +17,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../providers/provider_primary_bottom_nav_tab_index.dart';
 import '../../providers/provider_user_profile.dart';
 import 'screen_points.dart';
 
@@ -141,13 +142,18 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
             children: [
               Expanded(
                 child: OutlinedButton(
-                  onPressed: () {},
-                  child: const Padding(
+
+                  onPressed: () => ref
+                      .read(providerPrimaryBottomNavTabIndex.notifier)
+                      .selectTab(BottomNavSelection.BOOK_SCREEN.index),
+                      child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Column( children: [Icon(Icons.bed), Text('Book Room')],),),),),
+                     child: Column( children: [Icon(Icons.bed), Text('Book Room')],),),),),
               const SizedBox(width: 8),
               
-              Expanded(child: OutlinedButton(onPressed: () {},
+              Expanded(child: OutlinedButton(onPressed: () => ref
+                      .read(providerPrimaryBottomNavTabIndex.notifier)
+                      .selectTab(BottomNavSelection.DINING_SCREEN.index),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Column(

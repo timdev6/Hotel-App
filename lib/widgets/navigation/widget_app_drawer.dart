@@ -14,24 +14,13 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
 // App relative file imports
-import '../../widgets/navigation/widget_primary_scaffold.dart';
+import '../../providers/provider_primary_bottom_nav_tab_index.dart';
 import '../../screens/settings/screen_profile_edit.dart';
 import '../../providers/provider_user_profile.dart';
 import '../../screens/settings/screen_settings.dart';
 import '../general/widget_profile_avatar.dart';
 import '../../providers/provider_auth.dart';
 import '../../main.dart';
-
-enum BottomNavSelection {
-  HOME_SCREEN('Home'),
-  BOOK_SCREEN('Book'),
-  DINING_SCREEN('Dining'),
-  PROFILE_SCREEN('Profile');
-
-  const BottomNavSelection(this.label);
-
-  final String label;
-}
 
 //////////////////////////////////////////////////////////////////
 // StateLESS widget which only has data that is initialized when

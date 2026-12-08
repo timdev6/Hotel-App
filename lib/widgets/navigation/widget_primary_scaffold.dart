@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../providers/provider_primary_bottom_nav_tab_index.dart';
 import '../../providers/provider_user_profile.dart';
 import '../../screens/general/screen_book.dart';
 import '../../screens/general/screen_dining.dart';
@@ -8,18 +9,6 @@ import '../../screens/general/screen_home.dart';
 import '../../screens/general/screen_profile.dart';
 import 'widget_app_drawer.dart';
 import 'widget_primary_app_bar.dart';
-
-class PrimaryBottomNavTabIndex extends Notifier<int> {
-  @override
-  int build() => 0;
-
-  void selectTab(int index) => state = index;
-}
-
-final providerPrimaryBottomNavTabIndex =
-    NotifierProvider<PrimaryBottomNavTabIndex, int>(
-      PrimaryBottomNavTabIndex.new,
-    );
 
 class WidgetPrimaryScaffold extends ConsumerWidget {
   static const routeName = '/home';
