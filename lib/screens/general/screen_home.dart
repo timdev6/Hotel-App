@@ -6,9 +6,9 @@
 // Description: This file contains the screen for a dummy home screen
 //               history screen.
 
-//////////////////////////////////////////////////////////////////////////
+// -----------------------------------------------------------------------
 // Imports
-//////////////////////////////////////////////////////////////////////////
+// -----------------------------------------------------------------------
 
 // Flutter imports
 import 'dart:async';
@@ -17,27 +17,39 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../providers/provider_primary_bottom_nav_tab_index.dart';
 import '../../providers/provider_user_profile.dart';
 import 'screen_points.dart';
+import '../../models/weather_data.dart';
+import '../../widgets/general/widget_weather_card.dart';
 
-// App relative file imports
-import '../../util/message_display/snackbar.dart';
-
-//////////////////////////////////////////////////////////////////////////
 // StateFUL widget which manages state. Simply initializes the state object.
-//////////////////////////////////////////////////////////////////////////
+// -----------------------------------------------------------------------
 class ScreenHome extends ConsumerStatefulWidget {
+  const ScreenHome({super.key});
+
   static const routeName = '/home';
 
   @override
   ConsumerState<ScreenHome> createState() => _ScreenHomeState();
 }
 
-//////////////////////////////////////////////////////////////////////////
 // The actual STATE which is managed by the above widget.
-//////////////////////////////////////////////////////////////////////////
+// -----------------------------------------------------------------------
 class _ScreenHomeState extends ConsumerState<ScreenHome> {
+  late Future<WeatherData> _weatherFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _weatherFuture = WeatherData.fetch();
+  }
+
+  void _retryWeather() {
+    setState(() => _weatherFuture = WeatherData.fetch());
+  }
+
   // The "instance variables" managed in this state
   bool _isInit = true;
 
@@ -54,11 +66,6 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
     super.didChangeDependencies();
   }
 
-  @override
-  void initState() {
-    super.initState();
-  }
-
   ////////////////////////////////////////////////////////////////
   // Initializes state variables and resources
   ////////////////////////////////////////////////////////////////
@@ -69,7 +76,6 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
     if (hour < 17) return 'Good afternoon,';
     return 'Good evening,';
   }
-
 
   //////////////////////////////////////////////////////////////////////////
   // Primary Flutter method overridden which describes the layout and bindings for this widget.
@@ -90,15 +96,22 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
             children: [
               Expanded(
                 child: Column(
-                  
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(_greeting()),
-                    Text(firstName, style: Theme.of(context).textTheme.headlineMedium),
+                    Text(
+                      firstName,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
                   ],
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 16),
+          WidgetWeatherCard(
+            weatherFuture: _weatherFuture,
+            onRetry: _retryWeather,
           ),
           const SizedBox(height: 16),
           Card(
@@ -107,7 +120,6 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
-                  
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
@@ -117,7 +129,10 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                       ],
                     ),
                     const SizedBox(height: 16),
-                    Text('$points pts', style: Theme.of(context).textTheme.headlineSmall),
+                    Text(
+                      '$points pts',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
                     const SizedBox(height: 8),
                     const LinearProgressIndicator(value: 0),
                     const SizedBox(height: 8),
@@ -125,7 +140,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                       children: [
                         Text('5,000 pts to Gold'),
                         Spacer(),
-                        
+
                         Text('View Points >'),
                       ],
                     ),
@@ -135,29 +150,37 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
             ),
           ),
 
-
-          
           const SizedBox(height: 16),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton(
-
                   onPressed: () => ref
                       .read(providerPrimaryBottomNavTabIndex.notifier)
                       .selectTab(BottomNavSelection.BOOK_SCREEN.index),
-                      child: const Padding(
+                  child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
-                     child: Column( children: [Icon(Icons.bed), Text('Book Room')],),),),),
+                    child: Column(
+                      children: [Icon(Icons.bed), Text('Book Room')],
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(width: 8),
-              
-              Expanded(child: OutlinedButton(onPressed: () => ref
+
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => ref
                       .read(providerPrimaryBottomNavTabIndex.notifier)
                       .selectTab(BottomNavSelection.DINING_SCREEN.index),
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Column(
-                      children: [Icon(Icons.restaurant), Text('Dining')],),),),),
+                      children: [Icon(Icons.restaurant), Text('Dining')],
+                    ),
+                  ),
+                ),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton(
@@ -165,10 +188,15 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                   child: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: Column(
-                      children: [Icon(Icons.calendar_month), Text('My Stays')],),),),),],
+                      children: [Icon(Icons.calendar_month), Text('My Stays')],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 24),
-          
+
           Text('Upcoming Stay', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           Card(
@@ -176,19 +204,16 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
               padding: const EdgeInsets.all(24),
               child: Column(
                 children: [
-                  
                   const Text('No upcoming stays'),
-                  TextButton(onPressed: () {}, child: const Text('Book a Room')),
+                  TextButton(
+                    onPressed: () {},
+                    child: const Text('Book a Room'),
+                  ),
                 ],
               ),
             ),
-            
           ),
-
-
-          
         ],
-        
       ),
     );
   }
