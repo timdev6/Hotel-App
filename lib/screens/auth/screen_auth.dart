@@ -201,6 +201,51 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
     }
   }
 
+  Widget _buildSignInButton(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final buttonShape = BorderRadius.circular(30);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 360),
+      child: SizedBox(
+        width: double.infinity,
+        height: 56,
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: buttonShape,
+              gradient: LinearGradient(
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+                colors: [
+                  colorScheme.secondary,
+                  Color.lerp(colorScheme.secondary, Colors.black, 0.14)!,
+                ],
+              ),
+            ),
+            child: InkWell(
+              borderRadius: buttonShape,
+              onTap: _trySubmit,
+              child: Center(
+                child: Text(
+                  'Sign In',
+                  style: TextStyle(
+                    color: colorScheme.onSecondary,
+                    fontFamily: 'serif',
+                    fontSize: 21,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   /* ---------------------------- validatePassword ---------------------------- */
   /// Does a check on the password inputted in the Password form.
   /// [value] is the value inputted by the user.
@@ -397,7 +442,10 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
                   Padding(
                     padding: const EdgeInsets.all(0),
                     child: Center(
-                      child: Image.asset("images/logo.png", width: MediaQuery.of(context).size.width * 0.8),
+                      child: Image.asset(
+                        "images/logo.png",
+                        width: MediaQuery.of(context).size.width * 0.9,
+                      ),
                     ),
                   ),
                   // Text(
@@ -550,12 +598,7 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 0),
-                          child: ElevatedButton(
-                            onPressed: () {
-                              _trySubmit();
-                            },
-                            child: const Text("Sign In", style: TextStyle(fontSize: 23)),
-                          ),
+                          child: _buildSignInButton(context),
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 0),
