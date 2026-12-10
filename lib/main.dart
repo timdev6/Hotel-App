@@ -24,6 +24,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/general/screen_profile.dart';
 import 'screens/general/screen_home.dart';
 import 'screens/general/screen_points.dart';
+import 'screens/general/screen_activity.dart';
 import 'widgets/navigation/widget_primary_scaffold.dart';
 import 'screens/auth/screen_login_validation.dart';
 import 'screens/settings/screen_profile_edit.dart';
@@ -100,6 +101,11 @@ class _MyAppState extends ConsumerState<MyApp> {
       GoRoute(
         path: ScreenPoints.routeName,
         builder: (BuildContext context, GoRouterState state) => const ScreenPoints(),
+      ),
+      GoRoute(
+        path: ScreenActivity.routeName,
+        builder: (BuildContext context, GoRouterState state) =>
+            const ScreenActivity(),
       ),
     ],
   );

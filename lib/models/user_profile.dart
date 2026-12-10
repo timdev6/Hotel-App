@@ -39,6 +39,7 @@ class UserProfile {
   DateTime _dateLastPasswordChange = DateTime.now().add(const Duration(days: -365));
   AccountCreationStep _accountCreationStep = AccountCreationStep.ACC_STEP_ONBOARDING_PROFILE_CONTACT_INFO;
   bool _isDarkMode = false;
+  int _points = 0;
 
   ////////////////////////////////////////////////////////////////////////
   // CONSTRUCTORS
@@ -54,7 +55,9 @@ class UserProfile {
     this._dateLastPasswordChange,
     this._accountCreationStep, {
     bool isDarkMode = false,
-  }) : _isDarkMode = isDarkMode;
+    int points = 0,
+  }) : _isDarkMode = isDarkMode,
+       _points = points;
 
   // Named Constructor
   UserProfile.empty() {
@@ -88,6 +91,7 @@ class UserProfile {
           getStringFromStep(AccountCreationStep.ACC_STEP_ONBOARDING_PROFILE_CONTACT_INFO),
     );
     isDarkMode = jsonObject[FS_KEY_DARK_MODE] == true;
+    points = (jsonObject[FS_KEY_POINTS] as num?)?.toInt() ?? 0;
   }
 
   ////////////////////////////////////////////////////////////////////////
@@ -103,6 +107,7 @@ class UserProfile {
   set dateLastPasswordChange(DateTime value) => _dateLastPasswordChange = value;
   set accountCreationStep(AccountCreationStep value) => _accountCreationStep = value;
   set isDarkMode(bool value) => _isDarkMode = value;
+  set points(int value) => _points = value;
 
   ////////////////////////////////////////////////////////////////////////
   // GETTERS
@@ -117,6 +122,7 @@ class UserProfile {
   DateTime get dateLastPasswordChange => _dateLastPasswordChange;
   AccountCreationStep get accountCreationStep => _accountCreationStep;
   bool get isDarkMode => _isDarkMode;
+  int get points => _points;
 
   ////////////////////////////////////////////////////////////////////////
   ////////////////////////////////////////////////////////////////////////
@@ -188,6 +194,7 @@ class UserProfile {
     jsonObject["date_last_password_change"] = _dateLastPasswordChange;
     jsonObject["account_creation_step"] = getStringFromStep(accountCreationStep);
     jsonObject[FS_KEY_DARK_MODE] = isDarkMode;
+    jsonObject[FS_KEY_POINTS] = points;
 
     // Return the JSON object
     return jsonObject;

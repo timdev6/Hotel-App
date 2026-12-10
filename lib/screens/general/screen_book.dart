@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:csc322_starter_app/models/room_data.dart';
+import 'package:csc322_starter_app/screens/general/screen_checkout.dart';
 import 'package:csc322_starter_app/widgets/booking/cards.dart';
 
 class ScreenBook extends StatefulWidget {
@@ -15,14 +16,14 @@ class _ScreenBookState extends State<ScreenBook> {
   late final _navigatorObserver = _RoomsNavigatorObserver(
     onRoomsRouteChanged: _handleRoomsRouteChanged,
   );
-  bool _showingRooms = false;
+  String? _detailTitle;
   late DateTime _checkInDate = DateUtils.dateOnly(DateTime.now());
   late DateTime _checkOutDate = _checkInDate.add(const Duration(days: 7));
   int _guests = 2;
 
-  void _handleRoomsRouteChanged(bool showingRooms) {
-    if (_showingRooms != showingRooms) {
-      setState(() => _showingRooms = showingRooms);
+  void _handleRoomsRouteChanged(String? detailTitle) {
+    if (_detailTitle != detailTitle) {
+      setState(() => _detailTitle = detailTitle);
     }
   }
 
@@ -124,12 +125,12 @@ class _ScreenBookState extends State<ScreenBook> {
   @override
   Widget build(BuildContext context) {
     return NavigatorPopHandler<void>(
-      enabled: _showingRooms,
+      enabled: _detailTitle != null,
       onPop: () => _navigatorKey.currentState?.pop(),
       child: Scaffold(
         appBar: AppBar(
-          title: Text(_showingRooms ? 'Room Details' : 'Book Your Stay'),
-          leading: _showingRooms
+          title: Text(_detailTitle ?? 'Book Your Stay'),
+          leading: _detailTitle != null
               ? BackButton(onPressed: () => _navigatorKey.currentState?.pop())
               : null,
         ),
@@ -137,7 +138,7 @@ class _ScreenBookState extends State<ScreenBook> {
           key: _navigatorKey,
           observers: [_navigatorObserver],
           onGenerateRoute: (settings) => MaterialPageRoute<void>(
-            settings: settings,
+            settings: const RouteSettings(name: '/book'),
             builder: (routeContext) => Column(
               children: [
                 Container(
@@ -200,7 +201,11 @@ class _ScreenBookState extends State<ScreenBook> {
                           final room = rooms[index];
                           return Padding(
                             padding: const EdgeInsets.only(top: 10),
-                            child: Cards(room: room),
+                            child: Cards(
+                              room: room,
+                              checkInDate: _checkInDate,
+                              checkOutDate: _checkOutDate,
+                            ),
                           );
                         },
                       );
@@ -219,21 +224,32 @@ class _ScreenBookState extends State<ScreenBook> {
 class _RoomsNavigatorObserver extends NavigatorObserver {
   _RoomsNavigatorObserver({required this.onRoomsRouteChanged});
 
-  final ValueChanged<bool> onRoomsRouteChanged;
+  final ValueChanged<String?> onRoomsRouteChanged;
+
+  String? _titleForRoute(Route<dynamic>? route) {
+    switch (route?.settings.name) {
+      case '/room':
+        return 'Room Details';
+      case ScreenCheckout.routeName:
+        return 'Checkout';
+      default:
+        return null;
+    }
+  }
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);
-    if (route is PageRoute<dynamic> && previousRoute != null) {
-      onRoomsRouteChanged(true);
+    if (route is PageRoute<dynamic>) {
+      onRoomsRouteChanged(_titleForRoute(route));
     }
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPop(route, previousRoute);
-    if (route is PageRoute<dynamic> && previousRoute != null) {
-      onRoomsRouteChanged(false);
+    if (route is PageRoute<dynamic>) {
+      onRoomsRouteChanged(_titleForRoute(previousRoute));
     }
   }
 }

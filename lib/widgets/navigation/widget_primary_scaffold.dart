@@ -69,7 +69,7 @@ class WidgetPrimaryScaffold extends ConsumerWidget {
             .selectTab(index),
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.book_online), label: 'Book'),
+          BottomNavigationBarItem(icon: Icon(Icons.bed), label: 'Book'),
           BottomNavigationBarItem(
             icon: Icon(Icons.restaurant),
             label: 'Dining',

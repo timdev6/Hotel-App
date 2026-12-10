@@ -3,9 +3,16 @@ import 'package:csc322_starter_app/models/room_data.dart';
 import 'package:csc322_starter_app/screens/general/screen_room.dart';
 
 class Cards extends StatelessWidget {
-  const Cards({super.key, required this.room});
+  const Cards({
+    super.key,
+    required this.room,
+    required this.checkInDate,
+    required this.checkOutDate,
+  });
 
   final RoomData room;
+  final DateTime checkInDate;
+  final DateTime checkOutDate;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +25,12 @@ class Cards extends StatelessWidget {
         child: InkWell(
           onTap: () => Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
-              builder: (context) => Rooms(room: room),
+              settings: const RouteSettings(name: '/room'),
+              builder: (context) => Rooms(
+                room: room,
+                checkInDate: checkInDate,
+                checkOutDate: checkOutDate,
+              ),
             ),
           ),
           borderRadius: BorderRadius.circular(8),

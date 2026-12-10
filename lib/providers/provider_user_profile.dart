@@ -113,6 +113,7 @@ class ProviderUserProfile extends Notifier<UserProfileState> {
       previous.dateLastPasswordChange,
       previous.accountCreationStep,
       isDarkMode: previous.isDarkMode,
+      points: previous.points,
     );
     edit(copy);
     return copy;
