@@ -90,7 +90,7 @@ class ScreenLoginValidation extends ConsumerWidget {
       }
     }
 
-    if (loggedIn) return child;
+    if (loggedIn || child is ScreenAuth) return child;
 
     return Scaffold(body: ScrollableBackground(padding: 20, child: child));
   }

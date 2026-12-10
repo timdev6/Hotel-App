@@ -27,6 +27,7 @@ import '../../providers/provider_auth.dart';
 import '../../models/user_profile.dart';
 import '../../theme/colors.dart';
 import '../../main.dart';
+
 // import '../../widgets/authentication/cloud_environment_banner_widget.dart';
 // import '../../widgets/account/onboarding/onboarding_button.dart';
 // import '../../providers/device_preferences_provider.dart';
@@ -119,7 +120,12 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
   // Attempts to either login to existing account or signup for
   // new account.
   ////////////////////////////////////////////////////////////////
-  void _submitAuthForm(String email, String password, bool isLogin, BuildContext ctx) async {
+  void _submitAuthForm(
+    String email,
+    String password,
+    bool isLogin,
+    BuildContext ctx,
+  ) async {
     try {
       // Update screen to indicate loading spinner
       setState(() {});
@@ -127,7 +133,10 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
       // If in "login mode", attempt to login with email/password...
       if (isLogin) {
         // Attempt login
-        String errorMessage = (await _providerAuth.signinWithPassword(email, password)).trim();
+        String errorMessage = (await _providerAuth.signinWithPassword(
+          email,
+          password,
+        )).trim();
 
         // If there was an error, display it...otherwise load the profile
         if (errorMessage.isNotEmpty) {
@@ -143,7 +152,10 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
       } else {
         // ...otherwise, attempt to create a new account
         // Attempt to create a new account
-        await _auth.createUserWithEmailAndPassword(email: email, password: password);
+        await _auth.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
         final user = _auth.currentUser;
 
         // Send verification e-mail and create initial user profile
@@ -152,11 +164,14 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
             await FirebaseAuth.instance.currentUser?.sendEmailVerification();
           }
           _providerUserProfile.email = user?.email ?? email;
-          _providerUserProfile.accountCreationStep = AccountCreationStep.ACC_STEP_ONBOARDING_PROFILE_CONTACT_INFO;
+          _providerUserProfile.accountCreationStep =
+              AccountCreationStep.ACC_STEP_ONBOARDING_PROFILE_CONTACT_INFO;
           await _providerUserProfile.writeUserProfileToDb();
           _providerAuth.isSigningIn = false;
         } catch (e) {
-          AppLogger.warning("Issue with sending email verification or writing to user profile.  email: $e");
+          AppLogger.warning(
+            "Issue with sending email verification or writing to user profile.  email: $e",
+          );
         }
 
         // ...and send verification email
@@ -164,7 +179,11 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
           // ...display a reminder; the verification e-mail was already sent above.
           // ...and display to user as "Snack bar" pop-up at bottom of screen
           if (mounted) {
-            Snackbar.show(SnackbarDisplayType.SB_INFO, 'Check ${user.email} for verification link.', context);
+            Snackbar.show(
+              SnackbarDisplayType.SB_INFO,
+              'Check ${user.email} for verification link.',
+              context,
+            );
           }
         }
       }
@@ -191,13 +210,23 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
 
     // If the form validates, save the data and then execute the callback function,
     // which attempts to either login to existing account or signup for new account.
-    final isValid = _formKey.currentState!.validate() &&
+    final isValid =
+        _formKey.currentState!.validate() &&
         (_signInMode || _passwordStrength >= .6);
     if (isValid) {
       _formKey.currentState!.save();
-      _submitAuthForm(_emailController.text.trim(), _passwordController.text.trim(), _signInMode, context);
+      _submitAuthForm(
+        _emailController.text.trim(),
+        _passwordController.text.trim(),
+        _signInMode,
+        context,
+      );
     } else if (!_signInMode && _passwordStrength < .6) {
-      Snackbar.show(SnackbarDisplayType.SB_ERROR, "Please improve your password strength.", context);
+      Snackbar.show(
+        SnackbarDisplayType.SB_ERROR,
+        "Please improve your password strength.",
+        context,
+      );
     }
   }
 
@@ -279,7 +308,8 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
       }
 
       /// Make sure the password contains a letter.
-      if (!(RegExp(r"(?=.*[a-z])").hasMatch(value) || RegExp(r"(?=.*[A-Z])").hasMatch(value))) {
+      if (!(RegExp(r"(?=.*[a-z])").hasMatch(value) ||
+          RegExp(r"(?=.*[A-Z])").hasMatch(value))) {
         if (invalidPassword) {
           passwordResponse += ", letter";
         } else {
@@ -327,7 +357,10 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
           passwordResponse =
               passwordResponse.substring(0, lastIndex) +
               endingPhrase +
-              passwordResponse.substring(lastIndex + 1, passwordResponse.length);
+              passwordResponse.substring(
+                lastIndex + 1,
+                passwordResponse.length,
+              );
         }
 
         return passwordResponse;
@@ -361,7 +394,11 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
   Widget animatedWidget({required Widget child, double? height}) {
     return SizedBox(
       width: MediaQuery.of(context).size.width,
-      child: Row(mainAxisSize: MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [child]),
+      child: Row(
+        mainAxisSize: MainAxisSize.max,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [child],
+      ),
     );
   }
 
@@ -412,7 +449,8 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
     } on FirebaseAuthException catch (e) {
       AppLogger.error("Failed to send a reset password email: $e");
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Enter a valid email")));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text("Enter a valid email")));
       }
 
       // if (mounted) context.pop();
@@ -427,219 +465,260 @@ class _ScreenAuthState extends ConsumerState<ScreenAuth> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: Form(
-        key: _formKey,
-        child: AutofillGroup(
-          child: SingleChildScrollView(
-            child: Container(
-              constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ///////////////////////////////////////////////////////////////////////
-                  // Logo
-                  ///////////////////////////////////////////////////////////////////////
-                  Padding(
-                    padding: const EdgeInsets.all(0),
-                    child: Center(
-                      child: Image.asset(
-                        "images/logo.png",
-                        width: MediaQuery.of(context).size.width * 0.9,
-                      ),
-                    ),
-                  ),
-                  // Text(
-                  //   "CSC 322 Starer Project",
-                  //   textAlign: TextAlign.center,
-                  //   style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
-                  // ),
-                  // SizedBox(height: 10),
-                  ///////////////////////////////////////////////////////////////////////
-                  /// Email Text Field
-                  ///////////////////////////////////////////////////////////////////////
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: TextFormField(
-                      controller: _emailController,
-                      autofillHints: const [AutofillHints.username],
-                      autocorrect: false,
-                      textCapitalization: TextCapitalization.none,
-                      validator: (value) {
-                        if (value!.isEmpty || !value.contains('@') || !value.contains('.')) {
-                          return 'Please enter a valid email address.';
-                        }
-                        return null;
-                      },
-                      onSaved: (value) {},
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: InputDecoration(labelText: 'Email'),
-                    ),
-                  ),
-                  ///////////////////////////////////////////////////////////////////////
-                  /// Password Text Field
-                  ///////////////////////////////////////////////////////////////////////
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: TextFormField(
-                      onFieldSubmitted: (value) {
-                        if (_signInMode) {
-                          _trySubmit();
-                        }
-                      },
-                      enableInteractiveSelection: true,
-                      controller: _passwordController,
-                      autofillHints: const [AutofillHints.password],
-                      validator: (value) {
-                        if (validatePasssword(value) != null) {
-                          return validatePasssword(value);
-                        }
-                        return null;
-                      },
-                      onChanged: (context) {
-                        _passwordStrength = getPasswordStrength(_passwordController.text);
-                        _strengthText = getPasswordStrengthText(_passwordStrength);
-                        _strengthColor = getPasswordStrengthColor(_passwordStrength);
-                        setState(() {});
-                      },
-                      decoration: InputDecoration(
-                        labelText: 'Password',
-                        suffixIcon: IconButton(
-                          splashColor: Colors.transparent,
-                          highlightColor: Colors.transparent,
-                          icon: Icon(
-                            // Based on passwordVisible state choose the icon
-                            _passwordVisible ? Icons.visibility : Icons.visibility_off,
-                            color: Theme.of(context).inputDecorationTheme.iconColor,
-                          ),
-                          onPressed: () {
-                            // Update the state i.e. toogle the state of passwordVisible variable
-                            setState(() {
-                              _passwordVisible = !_passwordVisible;
-                            });
-                          },
-                        ),
-                      ),
-                      onSaved: (value) {},
-                      obscureText: !_passwordVisible,
-                    ),
-                  ),
-                  ///////////////////////////////////////////////////////////////////////
-                  /// Forgot Password Button
-                  ///////////////////////////////////////////////////////////////////////
-                  if (_signInMode)
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 0),
-                      child: TextButton(
-                        onPressed: () {
-                          showPopup();
-                        },
-                        child: Align(alignment: Alignment.centerRight, child: const Text("Forgot Password?")),
-                      ),
-                    ),
-                  ///////////////////////////////////////////////////////////////////////
-                  /// Password Strength Indicator
-                  ///////////////////////////////////////////////////////////////////////
-                  if (!_signInMode && _passwordController.text.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: WidgetPasswordStrengthIndicator(
-                        passwordStrength: _passwordStrength,
-                        passwordText: _strengthText,
-                        passwordColor: _strengthColor,
-                      ),
-                    ),
-
-                  ///////////////////////////////////////////////////////////////////////
-                  /// Confirm Password Text Field
-                  ///////////////////////////////////////////////////////////////////////
-                  if (!_signInMode)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 5),
-                      child: TextFormField(
-                        onFieldSubmitted: (value) {
-                          _trySubmit();
-                        },
-                        controller: _confirmPasswordController,
-                        autocorrect: false,
-                        textCapitalization: TextCapitalization.none,
-                        enableSuggestions: false,
-                        validator: (value) {
-                          if (validateConfirmPassword(value) != null) {
-                            return validateConfirmPassword(value);
-                          }
-                          return null;
-                        },
-                        decoration: InputDecoration(
-                          labelText: 'Confirm Password',
-                          suffixIcon: IconButton(
-                            splashColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            icon: Icon(
-                              // Based on passwordVisible state choose the icon
-                              _passwordVisible ? Icons.visibility : Icons.visibility_off,
-                              color: Theme.of(context).inputDecorationTheme.iconColor,
-                            ),
-                            onPressed: () {
-                              // Update the state i.e. toogle the state of passwordVisible variable
-                              setState(() {
-                                _passwordVisible = !_passwordVisible;
-                              });
-                            },
-                          ),
-                        ),
-                        obscureText: !_passwordVisible,
-                      ),
-                    ),
-                  ///////////////////////////////////////////////////////////////////////
-                  /// Sign in Button and Create Account Toggle Button
-                  ///////////////////////////////////////////////////////////////////////
-                  if (_signInMode)
-                    Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 0),
-                          child: _buildSignInButton(context),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 0),
-                          child: TextButton(
-                            onPressed: () {
-                              setState(() {
-                                _signInMode = false;
-                              });
-                            },
-                            child: const Text("Create an account"),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ///////////////////////////////////////////////////////////////////////
-                  /// Create Account Button and Already Have Account Toggle Button
-                  ///////////////////////////////////////////////////////////////////////
-                  if (!_signInMode)
-                    Column(
-                      children: [
-                        ElevatedButton(
-                          onPressed: () {
-                            _trySubmit();
-                          },
-                          child: const Text("Create Account"),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            setState(() {
-                              _signInMode = true;
-                            });
-                          },
-                          child: const Text("Use existing account"),
-                        ),
-                      ],
-                    ),
-                ],
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('images/login_background.png', fit: BoxFit.cover),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.fromARGB(45, 0, 0, 0),
+                    Color.fromARGB(255, 0, 0, 0),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
+          Form(
+            key: _formKey,
+            child: AutofillGroup(
+              child: SingleChildScrollView(
+                child: Container(
+                  constraints: BoxConstraints(
+                    minHeight: MediaQuery.of(context).size.height,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ///////////////////////////////////////////////////////////////////////
+                      // Logo
+                      ///////////////////////////////////////////////////////////////////////
+                      Padding(
+                        padding: const EdgeInsets.all(0),
+                        child: Center(
+                          child: Image.asset(
+                            "images/logo.png",
+                            width: MediaQuery.of(context).size.width * 0.9,
+                          ),
+                        ),
+                      ),
+                      // Text(
+                      //   "CSC 322 Starer Project",
+                      //   textAlign: TextAlign.center,
+                      //   style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+                      // ),
+                      // SizedBox(height: 10),
+                      ///////////////////////////////////////////////////////////////////////
+                      /// Email Text Field
+                      ///////////////////////////////////////////////////////////////////////
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: TextFormField(
+                          controller: _emailController,
+                          autofillHints: const [AutofillHints.username],
+                          autocorrect: false,
+                          textCapitalization: TextCapitalization.none,
+                          validator: (value) {
+                            if (value!.isEmpty ||
+                                !value.contains('@') ||
+                                !value.contains('.')) {
+                              return 'Please enter a valid email address.';
+                            }
+                            return null;
+                          },
+                          onSaved: (value) {},
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: InputDecoration(labelText: 'Email'),
+                        ),
+                      ),
+                      ///////////////////////////////////////////////////////////////////////
+                      /// Password Text Field
+                      ///////////////////////////////////////////////////////////////////////
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: TextFormField(
+                          onFieldSubmitted: (value) {
+                            if (_signInMode) {
+                              _trySubmit();
+                            }
+                          },
+                          enableInteractiveSelection: true,
+                          controller: _passwordController,
+                          autofillHints: const [AutofillHints.password],
+                          validator: (value) {
+                            if (validatePasssword(value) != null) {
+                              return validatePasssword(value);
+                            }
+                            return null;
+                          },
+                          onChanged: (context) {
+                            _passwordStrength = getPasswordStrength(
+                              _passwordController.text,
+                            );
+                            _strengthText = getPasswordStrengthText(
+                              _passwordStrength,
+                            );
+                            _strengthColor = getPasswordStrengthColor(
+                              _passwordStrength,
+                            );
+                            setState(() {});
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            suffixIcon: IconButton(
+                              splashColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              icon: Icon(
+                                // Based on passwordVisible state choose the icon
+                                _passwordVisible
+                                    ? Icons.visibility
+                                    : Icons.visibility_off,
+                                color: Theme.of(context)
+                                    .inputDecorationTheme
+                                    .iconColor,
+                              ),
+                              onPressed: () {
+                                // Update the state i.e. toogle the state of passwordVisible variable
+                                setState(() {
+                                  _passwordVisible = !_passwordVisible;
+                                });
+                              },
+                            ),
+                          ),
+                          onSaved: (value) {},
+                          obscureText: !_passwordVisible,
+                        ),
+                      ),
+                      ///////////////////////////////////////////////////////////////////////
+                      /// Forgot Password Button
+                      ///////////////////////////////////////////////////////////////////////
+                      if (_signInMode)
+                        Padding(
+                          padding: EdgeInsets.symmetric(vertical: 0),
+                          child: TextButton(
+                            onPressed: () {
+                              showPopup();
+                            },
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: const Text("Forgot Password?"),
+                            ),
+                          ),
+                        ),
+                      ///////////////////////////////////////////////////////////////////////
+                      /// Password Strength Indicator
+                      ///////////////////////////////////////////////////////////////////////
+                      if (!_signInMode && _passwordController.text.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          child: WidgetPasswordStrengthIndicator(
+                            passwordStrength: _passwordStrength,
+                            passwordText: _strengthText,
+                            passwordColor: _strengthColor,
+                          ),
+                        ),
+
+                      ///////////////////////////////////////////////////////////////////////
+                      /// Confirm Password Text Field
+                      ///////////////////////////////////////////////////////////////////////
+                      if (!_signInMode)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 5),
+                          child: TextFormField(
+                            onFieldSubmitted: (value) {
+                              _trySubmit();
+                            },
+                            controller: _confirmPasswordController,
+                            autocorrect: false,
+                            textCapitalization: TextCapitalization.none,
+                            enableSuggestions: false,
+                            validator: (value) {
+                              if (validateConfirmPassword(value) != null) {
+                                return validateConfirmPassword(value);
+                              }
+                              return null;
+                            },
+                            decoration: InputDecoration(
+                              labelText: 'Confirm Password',
+                              suffixIcon: IconButton(
+                                splashColor: Colors.transparent,
+                                highlightColor: Colors.transparent,
+                                icon: Icon(
+                                  // Based on passwordVisible state choose the icon
+                                  _passwordVisible
+                                      ? Icons.visibility
+                                      : Icons.visibility_off,
+                                  color: Theme.of(context)
+                                      .inputDecorationTheme
+                                      .iconColor,
+                                ),
+                                onPressed: () {
+                                  // Update the state i.e. toogle the state of passwordVisible variable
+                                  setState(() {
+                                    _passwordVisible = !_passwordVisible;
+                                  });
+                                },
+                              ),
+                            ),
+                            obscureText: !_passwordVisible,
+                          ),
+                        ),
+                      ///////////////////////////////////////////////////////////////////////
+                      /// Sign in Button and Create Account Toggle Button
+                      ///////////////////////////////////////////////////////////////////////
+                      if (_signInMode)
+                        Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 0),
+                              child: _buildSignInButton(context),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 0),
+                              child: TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _signInMode = false;
+                                  });
+                                },
+                                child: const Text("Create an account"),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ///////////////////////////////////////////////////////////////////////
+                      /// Create Account Button and Already Have Account Toggle Button
+                      ///////////////////////////////////////////////////////////////////////
+                      if (!_signInMode)
+                        Column(
+                          children: [
+                            ElevatedButton(
+                              onPressed: () {
+                                _trySubmit();
+                              },
+                              child: const Text("Create Account"),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  _signInMode = true;
+                                });
+                              },
+                              child: const Text("Use existing account"),
+                            ),
+                          ],
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
