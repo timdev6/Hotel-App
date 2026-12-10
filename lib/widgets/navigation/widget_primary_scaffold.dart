@@ -72,10 +72,35 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
         '${profile.firstName.isNotEmpty ? profile.firstName[0] : ''}'
                 '${profile.lastName.isNotEmpty ? profile.lastName[0] : ''}'
             .toUpperCase();
+    final isHomeLanding =
+        _pageTitle == null && tabIndex == BottomNavSelection.HOME_SCREEN.index;
+    final appBarTitle = _pageTitle != null
+        ? Text(_pageTitle!)
+        : isHomeLanding
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _StaycationLogo(color: Theme.of(context).colorScheme.secondary),
+              const SizedBox(width: 8),
+              const Text(
+                'Staycation',
+                style: TextStyle(
+                  fontFamily: 'serif',
+                  fontSize: 26,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: -0.8,
+                  height: 1,
+                ),
+              ),
+            ],
+          )
+        : Text(BottomNavSelection.values[tabIndex].label);
 
     return Scaffold(
       appBar: WidgetPrimaryAppBar(
-        title: Text(_pageTitle ?? BottomNavSelection.values[tabIndex].label),
+        title: appBarTitle,
+        titleSpacing: isHomeLanding ? 8 : null,
         leading: _pageBack == null ? null : BackButton(onPressed: _pageBack),
         actionButtons: [
           Padding(
@@ -127,4 +152,63 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
       ),
     );
   }
+}
+
+class _StaycationLogo extends StatelessWidget {
+  const _StaycationLogo({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 28,
+      height: 34,
+      child: CustomPaint(painter: _StaycationLogoPainter(color)),
+    );
+  }
+}
+
+class _StaycationLogoPainter extends CustomPainter {
+  const _StaycationLogoPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 293, size.height / 358);
+
+    final outlinePaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 9
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final outline = Path()
+      ..moveTo(27, 326)
+      ..lineTo(27, 128)
+      ..cubicTo(27, 62, 81, 8, 147, 8)
+      ..cubicTo(213, 8, 267, 62, 267, 128)
+      ..lineTo(267, 326)
+      ..close();
+    canvas.drawPath(outline, outlinePaint);
+
+    final sun = Path()
+      ..moveTo(87, 221)
+      ..cubicTo(87, 188, 114, 161, 147, 161)
+      ..cubicTo(180, 161, 207, 188, 207, 221)
+      ..close();
+    canvas.drawPath(sun, Paint()..color = color);
+
+    canvas
+      ..drawLine(const Offset(56, 221), const Offset(237, 221), outlinePaint)
+      ..drawLine(const Offset(92, 257), const Offset(201, 257), outlinePaint)
+      ..drawLine(const Offset(122, 289), const Offset(171, 289), outlinePaint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_StaycationLogoPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

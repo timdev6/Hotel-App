@@ -20,6 +20,7 @@ class WidgetPrimaryAppBar extends ConsumerStatefulWidget
   final Widget title;
   final List<Widget>? actionButtons;
   final Widget? leading;
+  final double? titleSpacing;
   final bool inCurrentMeeting;
 
   const WidgetPrimaryAppBar({
@@ -27,6 +28,7 @@ class WidgetPrimaryAppBar extends ConsumerStatefulWidget
     required this.title,
     this.actionButtons,
     this.leading,
+    this.titleSpacing,
     this.inCurrentMeeting = false,
   });
   // UserData().updateProfileImage();
@@ -78,6 +80,7 @@ class _PrimaryAppBar extends ConsumerState<WidgetPrimaryAppBar> {
 
     return AppBar(
       title: widget.title,
+      titleSpacing: widget.titleSpacing,
       leading: widget.leading,
       elevation: 0,
       actions: widget.actionButtons,

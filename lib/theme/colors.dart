@@ -18,7 +18,9 @@ import 'package:flutter/material.dart';
 class CustomColors {
   static const Color navy = Color(0xFF17324D);
   static const Color gold = Color(0xFFC3A15D);
+
   static const Color deepGold = Color(0xFFD0AE68);
+
   static const Color darkGold = Color(0xFF80642F);
   static const Color lightBlue = Color(0xFFA9C0D0);
   static const Color ink = Color(0xFFF3F0E8);
