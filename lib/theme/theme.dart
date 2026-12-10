@@ -10,12 +10,15 @@ final ThemeData lightTheme = ThemeData(
     onPrimary: Colors.white,
     secondary: CustomColors.gold,
     onSecondary: CustomColors.navy,
+
     surface: CustomColors.surface,
+
     onSurface: CustomColors.ink,
+    
     onSurfaceVariant: CustomColors.mutedInk,
     outline: CustomColors.gold,
     outlineVariant: CustomColors.border,
-    surfaceContainerHighest: CustomColors.surfaceRaised,
+      surfaceContainerHighest: CustomColors.surfaceRaised,
     error: CustomColors.statusError,
     onError: Colors.white,
   ),
@@ -24,9 +27,9 @@ final ThemeData lightTheme = ThemeData(
     displayColor: CustomColors.ink,
   ),
   scaffoldBackgroundColor: CustomColors.page,
-  cardColor: CustomColors.surface,
+  cardColor: CustomColors.surface,  
   appBarTheme: const AppBarTheme(
-    backgroundColor: CustomColors.navy,
+    backgroundColor: CustomColors.navy, 
     foregroundColor: Colors.white,
     elevation: 0,
     scrolledUnderElevation: 0,
@@ -114,7 +117,7 @@ final ThemeData darkTheme = ThemeData(
     scrolledUnderElevation: 0,
   ),
   cardTheme: CardThemeData(
-    color: CustomColors.darkSurface,
+      color: CustomColors.darkSurface,
     elevation: 1,
     shadowColor: Colors.black.withValues(alpha: 0.2),
     shape: RoundedRectangleBorder(
@@ -139,7 +142,7 @@ final ThemeData darkTheme = ThemeData(
   outlinedButtonTheme: OutlinedButtonThemeData(
     style: OutlinedButton.styleFrom(
       foregroundColor: CustomColors.darkGold,
-      side: const BorderSide(color: CustomColors.darkGold),
+        side: const BorderSide(color: CustomColors.darkGold),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     ),
@@ -168,8 +171,8 @@ final ThemeData darkTheme = ThemeData(
 
 InputDecorationTheme _inputDecorationTheme({
   required Color fillColor,
-  required Color borderColor,
-  required Color focusColor,
+   required Color borderColor,
+    required Color focusColor,
   required Color labelColor,
 }) {
   OutlineInputBorder border(Color color, {double width = 1}) =>
@@ -183,10 +186,10 @@ InputDecorationTheme _inputDecorationTheme({
     fillColor: fillColor,
     border: border(borderColor),
     enabledBorder: border(borderColor),
-    focusedBorder: border(focusColor, width: 1.5),
+      focusedBorder: border(focusColor, width: 1.5),
     errorBorder: border(CustomColors.statusError),
     focusedErrorBorder: border(CustomColors.statusError, width: 1.5),
-    floatingLabelStyle: TextStyle(color: focusColor),
+      floatingLabelStyle: TextStyle(color: focusColor),
     labelStyle: TextStyle(color: labelColor),
     iconColor: focusColor,
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

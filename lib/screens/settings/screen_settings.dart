@@ -86,10 +86,9 @@ class _ScreenSettingsState extends ConsumerState<ScreenSettings> {
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton.icon(
+                  child: ElevatedButton(
                     onPressed: _isSaving ? null : _trySubmit,
-                    icon: const Icon(Icons.save_outlined),
-                    label: Text(_isSaving ? 'Saving...' : 'Save settings'),
+                    child: Text(_isSaving ? 'Saving...' : 'Save settings'),
                   ),
                 ),
               ],

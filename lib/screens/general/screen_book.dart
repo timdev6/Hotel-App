@@ -42,12 +42,12 @@ class _ScreenBookState extends State<ScreenBook> {
       config: CalendarDatePicker2WithActionButtonsConfig(
         calendarType: CalendarDatePicker2Type.range,
         firstDate: today,
-        lastDate: today.add(const Duration(days: 365 * 5)),
-        currentDate: today,
+         lastDate: today.add(const Duration(days: 365 * 5)),
+          currentDate: today,
         rangeBidirectional: false,
         controlsTextStyle: TextStyle(color: colorScheme.onSurface),
         weekdayLabelTextStyle: TextStyle(color: colorScheme.onSurfaceVariant),
-        dayTextStyle: TextStyle(color: colorScheme.onSurface, fontSize: 14),
+          dayTextStyle: TextStyle(color: colorScheme.onSurface, fontSize: 14),
         selectedDayTextStyle: TextStyle(
           color: colorScheme.onPrimary,
           fontSize: 14,
@@ -58,7 +58,7 @@ class _ScreenBookState extends State<ScreenBook> {
           fontSize: 14,
         ),
         disabledDayTextStyle: TextStyle(
-          color: colorScheme.onSurfaceVariant.withValues(alpha: 0.75),
+            color: colorScheme.onSurfaceVariant.withValues(alpha: 0.75),
           fontSize: 14,
         ),
         todayTextStyle: TextStyle(
@@ -66,7 +66,7 @@ class _ScreenBookState extends State<ScreenBook> {
           fontSize: 14,
           fontWeight: FontWeight.w700,
         ),
-        selectedDayHighlightColor: colorScheme.primary,
+          selectedDayHighlightColor: colorScheme.primary,
         selectedRangeHighlightColor: colorScheme.secondary.withValues(
           alpha: 0.28,
         ),
@@ -91,14 +91,16 @@ class _ScreenBookState extends State<ScreenBook> {
         picked[1] != null &&
         picked[1]!.isAfter(picked[0]!)) {
       setState(() {
-        _checkInDate = DateUtils.dateOnly(picked[0]!);
+          _checkInDate = DateUtils.dateOnly(picked[0]!);
         _checkOutDate = DateUtils.dateOnly(picked[1]!);
       });
-    }
+       }
+
+
   }
 
-  // Opens a compact dialog to pick guest count
   Future<void> _selectGuests(BuildContext localContext) async {
+    
     final rootContext = Navigator.of(localContext, rootNavigator: true).context;
     int tempGuests = _guests;
 
