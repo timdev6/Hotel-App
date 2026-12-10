@@ -3,7 +3,9 @@ import 'package:csc322_starter_app/models/restaurant_data.dart';
 import 'package:csc322_starter_app/screens/general/screen_reserve.dart';
 
 class ScreenDining extends StatefulWidget {
-  const ScreenDining({super.key});
+  const ScreenDining({super.key, this.onNavigationChanged});
+
+  final void Function(String title, VoidCallback? onBack)? onNavigationChanged;
 
   @override
   State<ScreenDining> createState() => _ScreenDiningState();
@@ -22,6 +24,10 @@ class _ScreenDiningState extends State<ScreenDining> {
     if (_showingRestaurant != showingRestaurant) {
       setState(() => _showingRestaurant = showingRestaurant);
     }
+    widget.onNavigationChanged?.call(
+      showingRestaurant ? 'Restaurant Details' : 'Reserve a Table',
+      showingRestaurant ? () => _navigatorKey.currentState?.pop() : null,
+    );
   }
 
   @override
@@ -29,30 +35,20 @@ class _ScreenDiningState extends State<ScreenDining> {
     return NavigatorPopHandler<void>(
       enabled: _showingRestaurant,
       onPop: () => _navigatorKey.currentState?.pop(),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            _showingRestaurant ? 'Restaurant Details' : 'Reserve a Table',
-          ),
-          leading: _showingRestaurant
-              ? BackButton(onPressed: () => _navigatorKey.currentState?.pop())
-              : null,
-        ),
-        body: Navigator(
-          key: _navigatorKey,
-          observers: [_navigatorObserver],
-          onGenerateRoute: (settings) => MaterialPageRoute<void>(
-            settings: settings,
-            builder: (routeContext) => _RestaurantList(
-              restaurantsFuture: _restaurantsFuture,
-              onRestaurantSelected: (restaurant) {
-                Navigator.of(routeContext).push<void>(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ScreenReserve(restaurant: restaurant),
-                  ),
-                );
-              },
-            ),
+      child: Navigator(
+        key: _navigatorKey,
+        observers: [_navigatorObserver],
+        onGenerateRoute: (settings) => MaterialPageRoute<void>(
+          settings: settings,
+          builder: (routeContext) => _RestaurantList(
+            restaurantsFuture: _restaurantsFuture,
+            onRestaurantSelected: (restaurant) {
+              Navigator.of(routeContext).push<void>(
+                MaterialPageRoute<void>(
+                  builder: (_) => ScreenReserve(restaurant: restaurant),
+                ),
+              );
+            },
           ),
         ),
       ),
@@ -68,8 +64,8 @@ class _RestaurantNavigatorObserver extends NavigatorObserver {
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);
-    if (route is PageRoute<dynamic> && previousRoute != null) {
-      onRestaurantRouteChanged(true);
+    if (route is PageRoute<dynamic>) {
+      onRestaurantRouteChanged(previousRoute != null);
     }
   }
 
@@ -141,8 +137,11 @@ class _RestaurantCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           child: Ink(
             decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 190, 198, 162),
-              borderRadius: BorderRadius.circular(8),
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -169,10 +168,8 @@ class _RestaurantCard extends StatelessWidget {
                     children: [
                       Text(
                         restaurant.name,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
                       Text('\$${restaurant.price.toStringAsFixed(2)}'),
@@ -193,10 +190,11 @@ class _RestaurantImagePlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return ColoredBox(
-      color: Colors.black12,
+      color: colors.surfaceContainerHighest,
       child: Center(
-        child: Icon(Icons.restaurant, color: Colors.grey.shade700, size: 40),
+        child: Icon(Icons.restaurant, color: colors.onSurfaceVariant, size: 40),
       ),
     );
   }

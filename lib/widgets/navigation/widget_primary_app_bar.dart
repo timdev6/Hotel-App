@@ -14,21 +14,19 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 
-// App relative file imports
-import '../../util/message_display/snackbar.dart';
-import '../../theme/colors.dart';
-
 class WidgetPrimaryAppBar extends ConsumerStatefulWidget
     implements PreferredSizeWidget {
   // Constant parameters passedin
   final Widget title;
   final List<Widget>? actionButtons;
+  final Widget? leading;
   final bool inCurrentMeeting;
 
   const WidgetPrimaryAppBar({
     super.key,
     required this.title,
     this.actionButtons,
+    this.leading,
     this.inCurrentMeeting = false,
   });
   // UserData().updateProfileImage();
@@ -80,21 +78,9 @@ class _PrimaryAppBar extends ConsumerState<WidgetPrimaryAppBar> {
 
     return AppBar(
       title: widget.title,
+      leading: widget.leading,
       elevation: 0,
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.add, color: CustomColors.statusError),
-          onPressed: () => Snackbar.show(
-            SnackbarDisplayType.SB_INFO,
-            'You clicked the action button in the app bar!',
-            context,
-          ),
-        ),
-        if (widget.actionButtons != null)
-          ...widget.actionButtons!.map((e) {
-            return e;
-          }).toList(),
-      ],
+      actions: widget.actionButtons,
     );
   }
 }

@@ -16,12 +16,13 @@ class Cards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       height: 300,
       child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
           onTap: () => Navigator.of(context).push<void>(
             MaterialPageRoute<void>(
@@ -33,11 +34,12 @@ class Cards extends StatelessWidget {
               ),
             ),
           ),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           child: Ink(
             decoration: BoxDecoration(
-              color: const Color.fromARGB(255, 190, 198, 162),
-              borderRadius: BorderRadius.circular(8),
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: colors.outlineVariant),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -46,13 +48,17 @@ class Cards extends StatelessWidget {
                 Expanded(
                   child: room.imageUrl.isNotEmpty
                       ? ClipRRect(
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(12),
+                          ),
                           child: Image.network(
                             room.imageUrl,
                             fit: BoxFit.cover,
                             loadingBuilder: (context, child, progress) {
                               if (progress == null) return child;
-                              return const Center(child: CircularProgressIndicator());
+                              return const Center(
+                                child: CircularProgressIndicator(),
+                              );
                             },
                           ),
                         )
@@ -74,10 +80,7 @@ class Cards extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         '\$${room.price.toStringAsFixed(2)} / night',
-                        style: const TextStyle(
-                          color: Colors.black54,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 8),
                       Text('${room.beds} Beds • ${room.bathrooms} Bathrooms'),

@@ -15,7 +15,6 @@ import 'package:flutter/material.dart';
 
 // App relative file imports
 import '../../providers/provider_primary_bottom_nav_tab_index.dart';
-import '../../screens/settings/screen_profile_edit.dart';
 import '../../providers/provider_user_profile.dart';
 import '../../screens/settings/screen_settings.dart';
 import '../general/widget_profile_avatar.dart';
@@ -85,9 +84,10 @@ class WidgetAppDrawer extends StatelessWidget {
                 leading: Icon(Icons.person),
                 title: Text('Profile'),
                 onTap: () {
-                  // Close the drawer
+                  ref
+                      .read(providerPrimaryBottomNavTabIndex.notifier)
+                      .selectTab(BottomNavSelection.PROFILE_SCREEN.index);
                   Navigator.of(context).pop();
-                  context.push(ScreenProfileEdit.routeName);
                 },
               ),
               Divider(),

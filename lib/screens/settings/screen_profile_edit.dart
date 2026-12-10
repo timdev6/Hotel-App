@@ -11,8 +11,6 @@
 // Flutter external package imports
 import 'package:flutter/material.dart';
 
-// App relative file imports
-import '../../widgets/general/widget_scrollable_background.dart';
 import '../auth/screen_profile_setup.dart';
 
 //////////////////////////////////////////////////////////////////
@@ -38,9 +36,6 @@ class _ScreenProfileEditState extends State<ScreenProfileEdit> {
   //////////////////////////////////////////////////////////////////////////
   @override
   Widget build(BuildContext context) {
-    // Return the widget to show
-    return Scaffold(
-      body: ScrollableBackground(child: ScreenProfileSetup(isAuth: false), padding: 20),
-    );
+    return const ScreenProfileSetup(isAuth: false);
   }
 }

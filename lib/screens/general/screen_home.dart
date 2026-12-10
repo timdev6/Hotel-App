@@ -27,6 +27,7 @@ import 'screen_activity.dart';
 import '../../models/weather_data.dart';
 import '../../widgets/general/widget_weather_card.dart';
 import '../../widgets/booking/points_card.dart';
+import '../../theme/colors.dart';
 
 // StateFUL widget which manages state. Simply initializes the state object.
 // -----------------------------------------------------------------------
@@ -88,25 +89,34 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
   Widget build(BuildContext context) {
     // Return the scaffold
     final profile = ref.watch(providerUserProfile).profile;
-    final String firstName = profile.firstName;
     final String fullName = '${profile.firstName} ${profile.lastName}';
+    final textTheme = Theme.of(context).textTheme;
+    final greetingColor = Theme.of(context).brightness == Brightness.dark
+        ? CustomColors.darkGold
+        : CustomColors.gold;
 
     return Scaffold(
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(_greeting()),
-                    Text(
-                      firstName,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                  ],
+              Text(
+                _greeting(),
+                style: textTheme.titleLarge?.copyWith(
+                  color: greetingColor,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                fullName,
+                style: textTheme.headlineMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],

@@ -31,9 +31,16 @@ class Snackbar {
   // displays a snackbar with the appropriate message, color and
   // source icon.
   //////////////////////////////////////////////////////////////////
-  static show(SnackbarDisplayType msgType, String message, BuildContext context) {
+  static void show(
+    SnackbarDisplayType msgType,
+    String message,
+    BuildContext context,
+  ) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     // Get proper color
-    Color snackBarColor = CustomColors.statusSuccess;
+    Color snackBarColor = isDarkMode
+        ? CustomColors.darkGold
+        : CustomColors.statusSuccess;
     IconData snackBarIcon = CupertinoIcons.check_mark_circled;
     if (msgType == SnackbarDisplayType.SB_ERROR) {
       snackBarColor = CustomColors.statusError;
@@ -45,6 +52,11 @@ class Snackbar {
       snackBarColor = CustomColors.statusWarning;
       snackBarIcon = CupertinoIcons.exclamationmark_triangle;
     }
+    final snackBarForeground = msgType == SnackbarDisplayType.SB_SUCCESS
+        ? isDarkMode
+              ? CustomColors.darkNavy
+              : CustomColors.navy
+        : Colors.white;
 
     // Show message
     ScaffoldMessenger.of(context).showSnackBar(
@@ -53,13 +65,10 @@ class Snackbar {
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(snackBarIcon, color: Colors.white),
+            Icon(snackBarIcon, color: snackBarForeground),
             const SizedBox(width: 10),
             Flexible(
-              child: Text(
-                message,
-                style: const TextStyle(color: Colors.white),
-              ),
+              child: Text(message, style: TextStyle(color: snackBarForeground)),
             ),
           ],
         ),

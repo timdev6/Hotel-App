@@ -1,30 +1,10 @@
-// -----------------------------------------------------------------------
-// Filename: screen_settings.dart
-// Original Author: Wyatt Bodle
-// Creation Date: 6/06/2024
-// Copyright: (c) 2024 CSC322
-// Description: This file contains the screen for optional settings.
-
-//////////////////////////////////////////////////////////////////////////
-// Imports
-//////////////////////////////////////////////////////////////////////////
-// Flutter external package imports
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter/widgets.dart';
 
-// App relative file imports
 import '../../providers/provider_user_profile.dart';
-import '../../util/message_display/popup_dialogue.dart';
 import '../../util/message_display/snackbar.dart';
-import '../../util/logging/app_logger.dart';
-import '../../main.dart';
 
-//////////////////////////////////////////////////////////////////
-// StateFUL widget which manages state. Simply initializes the
-// state object.
-//////////////////////////////////////////////////////////////////
 class ScreenSettings extends ConsumerStatefulWidget {
   const ScreenSettings({super.key});
 
@@ -34,119 +14,87 @@ class ScreenSettings extends ConsumerStatefulWidget {
   ConsumerState<ScreenSettings> createState() => _ScreenSettingsState();
 }
 
-//////////////////////////////////////////////////////////////////
-// The actual STATE which is managed by the above widget.
-//////////////////////////////////////////////////////////////////
 class _ScreenSettingsState extends ConsumerState<ScreenSettings> {
-  // The "instance variables" managed in this state
-  var _isInit = true;
-  late ProviderUserProfile _providerUserProfile;
+  bool _isSaving = false;
 
-  ////////////////////////////////////////////////////////////////
-  // Runs the following code once upon initialization
-  ////////////////////////////////////////////////////////////////
-  @override
-  void didChangeDependencies() {
-    // If first time running this code, update provider settings
-    if (_isInit) {
-      _init();
-
-      // First-time initialization complete.
-      _isInit = false;
-    }
-    super.didChangeDependencies();
-  }
-  ////////////////////////////////////////////////////////////////
-  ////////////////////////////////////////////////////////////////
-  /// Helper Methods (for state object)
-  ////////////////////////////////////////////////////////////////
-  ////////////////////////////////////////////////////////////////
-
-  ////////////////////////////////////////////////////////////////
-  // Gets the current state of the providers for consumption on
-  // this page
-  ////////////////////////////////////////////////////////////////
-  Future<void> _init() async {
-    // Get providers
-    _providerUserProfile = ref.read(providerUserProfile.notifier);
-
-    //Get and set the saved pitch and speed
-    getCurrentData();
-  }
-
-  ////////////////////////////////////////////////////////////////
-  // Gets the current data for consumption on
-  // this page
-  ////////////////////////////////////////////////////////////////
-  void getCurrentData() async {}
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  ////////////////////////////////////////////////////////////////
-  // Submits the current data to the _providerprofile
-  ////////////////////////////////////////////////////////////////
-  void _trySubmit() {
-    // Unfocus from any controls that may have focus to disengage the keyboard
+  Future<void> _trySubmit() async {
     FocusScope.of(context).unfocus();
+    setState(() => _isSaving = true);
 
-    //Save the data to the provider
-    _providerUserProfile.writeUserProfileToDb();
+    try {
+      final saved = await ref
+          .read(providerUserProfile.notifier)
+          .writeUserProfileToDb();
+      if (!mounted) return;
+      if (!saved) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save settings.')),
+        );
+        return;
+      }
 
-    Snackbar.show(SnackbarDisplayType.SB_SUCCESS, 'Save Sucessful', context);
-    context.pop();
+      Snackbar.show(SnackbarDisplayType.SB_SUCCESS, 'Settings saved.', context);
+      context.pop();
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
-  //////////////////////////////////////////////////////////////////////////
-  // Primary Flutter method overriden which describes the layout
-  // and bindings for this widget.
-  //////////////////////////////////////////////////////////////////////////
+  Future<void> _setDarkMode(bool value) async {
+    final saved = await ref
+        .read(providerUserProfile.notifier)
+        .setDarkMode(value);
+    if (!saved && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save theme preference.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = ref.watch(providerUserProfile.select((state) => state.profile.isDarkMode));
+    final isDarkMode = ref.watch(
+      providerUserProfile.select((state) => state.profile.isDarkMode),
+    );
 
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SwitchListTile(
-              title: const Text('Dark mode'),
-              value: isDarkMode,
-              onChanged: (value) async {
-                final saved = await ref.read(providerUserProfile.notifier).setDarkMode(value);
-                if (!saved && context.mounted) {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(const SnackBar(content: Text('Could not save theme preference')));
-                }
-              },
+      appBar: AppBar(title: const Text('Settings')),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: ListView(
+              padding: const EdgeInsets.all(20),
+              children: [
+                Text(
+                  'Appearance',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 10),
+                Card(
+                  child: SwitchListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 6,
+                    ),
+                    secondary: const Icon(Icons.dark_mode_outlined),
+                    title: const Text('Dark mode'),
+                    value: isDarkMode,
+                    onChanged: _setDarkMode,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _isSaving ? null : _trySubmit,
+                    icon: const Icon(Icons.save_outlined),
+                    label: Text(_isSaving ? 'Saving...' : 'Save settings'),
+                  ),
+                ),
+              ],
             ),
-            ElevatedButton(
-              onPressed: () => PopupDialogue.showOkay("This pop-up just popped up!", context),
-              child: Text('Show Okay Popup'),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () => PopupDialogue.showCustomOkay(
-                "Obvious Message",
-                context,
-                content: const Text("This pop-up just popped up!"),
-              ),
-              child: Text('Show Custom Okay Popup'),
-            ),
-            const SizedBox(height: 20),
-            Center(
-              child: ElevatedButton(onPressed: _trySubmit, child: const Text('Save')),
-            ),
-          ],
+          ),
         ),
       ),
     );

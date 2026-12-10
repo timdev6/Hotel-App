@@ -117,7 +117,12 @@ class _ScreenProfileSetupState extends ConsumerState<ScreenProfileSetup> {
   // Attempts to either login to existing account or signup for
   // new account.
   ////////////////////////////////////////////////////////////////
-  void _submitAuthForm(String email, String password, bool isLogin, BuildContext ctx) async {
+  void _submitAuthForm(
+    String email,
+    String password,
+    bool isLogin,
+    BuildContext ctx,
+  ) async {
     try {
       // Update screen to indicate loading spinner
       setState(() {});
@@ -125,7 +130,10 @@ class _ScreenProfileSetupState extends ConsumerState<ScreenProfileSetup> {
       // If in "login mode", attempt to login with email/password...
       if (isLogin) {
         // Attempt login
-        String errorMessage = (await _providerAuth.signinWithPassword(email, password)).trim();
+        String errorMessage = (await _providerAuth.signinWithPassword(
+          email,
+          password,
+        )).trim();
 
         // If there was an error, display it...otherwise return true for success
         if (errorMessage.isNotEmpty) {
@@ -139,18 +147,24 @@ class _ScreenProfileSetupState extends ConsumerState<ScreenProfileSetup> {
       } else {
         // ...otherwise, attempt to create a new account
         // Attempt to create a new account
-        await _auth.createUserWithEmailAndPassword(email: email, password: password);
+        await _auth.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
         final user = _auth.currentUser;
 
         // Send verification e-mail and create initial user profile
         try {
           await FirebaseAuth.instance.currentUser?.sendEmailVerification();
           _providerUserProfile.email = user?.email ?? email;
-          _providerUserProfile.accountCreationStep = AccountCreationStep.ACC_STEP_ONBOARDING_PROFILE_CONTACT_INFO;
+          _providerUserProfile.accountCreationStep =
+              AccountCreationStep.ACC_STEP_ONBOARDING_PROFILE_CONTACT_INFO;
           await _providerUserProfile.writeUserProfileToDb();
           _providerAuth.isSigningIn = false;
         } catch (e) {
-          AppLogger.warning("Issue with sending email verification or writing to user profile.  email: $e");
+          AppLogger.warning(
+            "Issue with sending email verification or writing to user profile.  email: $e",
+          );
         }
 
         // ...and send verification email
@@ -158,7 +172,11 @@ class _ScreenProfileSetupState extends ConsumerState<ScreenProfileSetup> {
           // ...display a reminder; the verification e-mail was already sent above.
           // ...and display to user as "Snack bar" pop-up at bottom of screen
           if (mounted) {
-            Snackbar.show(SnackbarDisplayType.SB_INFO, 'Check ${user.email} for verification link.', context);
+            Snackbar.show(
+              SnackbarDisplayType.SB_INFO,
+              'Check ${user.email} for verification link.',
+              context,
+            );
           }
         }
       }
@@ -192,18 +210,26 @@ class _ScreenProfileSetupState extends ConsumerState<ScreenProfileSetup> {
       // Update profile information and write to database
       _providerUserProfile.firstName = _firstNameController.text.trim();
       _providerUserProfile.lastName = _lastNameController.text.trim();
-      _providerUserProfile.accountCreationStep = AccountCreationStep.ACC_STEP_ONBOARDING_COMPLETE;
+      _providerUserProfile.accountCreationStep =
+          AccountCreationStep.ACC_STEP_ONBOARDING_COMPLETE;
       final success = await _providerUserProfile.writeUserProfileToDb();
       if (!mounted) return;
       if (!success) {
-        Snackbar.show(SnackbarDisplayType.SB_ERROR,
-            'Unable to save profile. Check your connection and retry.', context);
+        Snackbar.show(
+          SnackbarDisplayType.SB_ERROR,
+          'Unable to save profile. Check your connection and retry.',
+          context,
+        );
         return;
       }
 
       //If saving a snack-bar will appear and will pop the navigator
       if (!widget.isAuth) {
-        Snackbar.show(SnackbarDisplayType.SB_SUCCESS, "Profile Updated", context);
+        Snackbar.show(
+          SnackbarDisplayType.SB_SUCCESS,
+          "Profile Updated",
+          context,
+        );
         context.pop();
       }
     }
@@ -220,7 +246,11 @@ class _ScreenProfileSetupState extends ConsumerState<ScreenProfileSetup> {
     setState(() {
       editingPicture = false;
     });
-    Snackbar.show(SnackbarDisplayType.SB_SUCCESS, 'Profile Photo Saved Sucessfully', context);
+    Snackbar.show(
+      SnackbarDisplayType.SB_SUCCESS,
+      'Profile Photo Saved Sucessfully',
+      context,
+    );
     // Get the file that was chosen
   }
 
@@ -250,7 +280,10 @@ class _ScreenProfileSetupState extends ConsumerState<ScreenProfileSetup> {
   ////////////////////////////////////////////////////////////////
   Future takeImage() async {
     try {
-      final pickedImage = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 10);
+      final pickedImage = await ImagePicker().pickImage(
+        source: ImageSource.camera,
+        imageQuality: 10,
+      );
       if (pickedImage == null) return;
       final imageTemporary = File(pickedImage.path);
       setState(() => this.pickedImage = imageTemporary);
@@ -282,10 +315,18 @@ class _ScreenProfileSetupState extends ConsumerState<ScreenProfileSetup> {
     child: buildCircle(
       color: color,
       all: 8,
-      child: Icon(editingPicture ? Icons.edit_off_rounded : Icons.edit_rounded, size: 22, color: Colors.white),
+      child: Icon(
+        editingPicture ? Icons.edit_off_rounded : Icons.edit_rounded,
+        size: 22,
+        color: Colors.white,
+      ),
     ),
   );
-  Widget buildCircle({required Widget child, required double all, required Color color}) {
+  Widget buildCircle({
+    required Widget child,
+    required double all,
+    required Color color,
+  }) {
     return Container(
       decoration: BoxDecoration(shape: BoxShape.circle, color: color),
       padding: EdgeInsets.all(all),
@@ -314,209 +355,281 @@ class _ScreenProfileSetupState extends ConsumerState<ScreenProfileSetup> {
     ref.watch(providerUserProfile);
 
     return Scaffold(
-      resizeToAvoidBottomInset: false,
-      body: Form(
-        key: _formKey,
-        child: AutofillGroup(
-          child: SingleChildScrollView(
-            child: Container(
-              constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height),
-              child: Column(
-                mainAxisAlignment: widget.isAuth ? MainAxisAlignment.center : MainAxisAlignment.start,
-                children: [
-                  ///////////////////////////////////////////////////////////////////////
-                  // Logo
-                  ///////////////////////////////////////////////////////////////////////
-                  // Padding(
-                  //   padding: const EdgeInsets.symmetric(vertical: 5),
-                  //   child: Image.asset(
-                  //     'images/logo.png',
-                  //     height: MediaQuery.of(context).size.width * .5,
-                  //   ),
-                  // ),
-                  ///////////////////////////////////////////////////////////////////////
-                  // Profile Avatar
-                  ///////////////////////////////////////////////////////////////////////
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 30, top: 20),
-                      child: GestureDetector(
-                        onTap: () => setEditVisibile(),
-                        child: Stack(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: ProfileAvatar(
-                                radius: 100,
-                                userImage: pickedImage == null
-                                    ? _providerUserProfile.userImage
-                                    : Image.file(pickedImage!).image,
-                                userWholeName: _providerUserProfile.wholeName,
-                              ),
-                            ),
-                            Positioned(
-                              bottom: 10,
-                              right: 10,
-                              child: getEditIcon(
-                                Theme.of(context).inputDecorationTheme.iconColor ?? CustomColors.statusInfo,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+      appBar: widget.isAuth
+          ? null
+          : AppBar(
+              title: const Text('Edit Profile'),
+              leading: const BackButton(),
+            ),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) => Form(
+            key: _formKey,
+            child: AutofillGroup(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: widget.isAuth ? 0 : 20,
+                  vertical: widget.isAuth ? 0 : 12,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: widget.isAuth ? constraints.maxHeight : 0,
                   ),
-                  ///////////////////////////////////////////////////////////////////////
-                  // Profile Image Edit Buttons
-                  ///////////////////////////////////////////////////////////////////////
-                  if (editingPicture)
-                    Wrap(
-                      runSpacing: 10,
-                      spacing: 10,
-                      alignment: WrapAlignment.center,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(0.0),
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              backgroundColor: CustomColors.statusInfo,
-                              foregroundColor: Colors.white,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: widget.isAuth ? 600 : 480,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: widget.isAuth
+                            ? MainAxisAlignment.center
+                            : MainAxisAlignment.start,
+                        children: [
+                          ///////////////////////////////////////////////////////////////////////
+                          // Logo
+                          ///////////////////////////////////////////////////////////////////////
+                          // Padding(
+                          //   padding: const EdgeInsets.symmetric(vertical: 5),
+                          //   child: Image.asset(
+                          //     'images/logo.png',
+                          //     height: MediaQuery.of(context).size.width * .5,
+                          //   ),
+                          // ),
+                          ///////////////////////////////////////////////////////////////////////
+                          // Profile Avatar
+                          ///////////////////////////////////////////////////////////////////////
+                          Center(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                bottom: widget.isAuth ? 30 : 16,
+                                top: widget.isAuth ? 20 : 8,
+                              ),
+                              child: GestureDetector(
+                                onTap: () => setEditVisibile(),
+                                child: Stack(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(5.0),
+                                      child: ProfileAvatar(
+                                        radius: widget.isAuth ? 100 : 64,
+                                        userImage: pickedImage == null
+                                            ? _providerUserProfile.userImage
+                                            : Image.file(pickedImage!).image,
+                                        userWholeName:
+                                            _providerUserProfile.wholeName,
+                                      ),
+                                    ),
+                                    Positioned(
+                                      bottom: 10,
+                                      right: 10,
+                                      child: getEditIcon(
+                                        Theme.of(context)
+                                                .inputDecorationTheme
+                                                .iconColor ??
+                                            CustomColors.statusInfo,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
+                          ),
+                          ///////////////////////////////////////////////////////////////////////
+                          // Profile Image Edit Buttons
+                          ///////////////////////////////////////////////////////////////////////
+                          if (editingPicture)
+                            Wrap(
+                              runSpacing: 10,
+                              spacing: 10,
+                              alignment: WrapAlignment.center,
                               children: [
-                                Icon(Icons.image_outlined, color: Colors.white, size: 20),
-                                SizedBox(width: 5),
-                                Text("Gallery", style: TextStyle(fontSize: 15)),
+                                Padding(
+                                  padding: const EdgeInsets.all(0.0),
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                      ),
+                                      backgroundColor: CustomColors.statusInfo,
+                                      foregroundColor: Colors.white,
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.image_outlined,
+                                          color: Colors.white,
+                                          size: 20,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          "Gallery",
+                                          style: TextStyle(fontSize: 15),
+                                        ),
+                                      ],
+                                    ),
+                                    // onPressed: () => pickImage(ImageSource.gallery, context),
+                                    onPressed: () => pickImage(),
+                                  ),
+                                ),
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    backgroundColor: CustomColors.statusInfo,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.center,
+                                        child: Icon(
+                                          CupertinoIcons.photo_camera,
+                                          color: Colors.white,
+                                          size: 20,
+                                        ),
+                                      ),
+                                      SizedBox(width: 5),
+                                      Text(
+                                        "Capture",
+                                        style: TextStyle(fontSize: 15),
+                                      ),
+                                    ],
+                                  ),
+                                  onPressed: () => takeImage(),
+                                  // onPressed: () => pickImage(ImageSource.camera, context),
+                                ),
+                                if (_providerUserProfile.userImage != null)
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                      ),
+                                      backgroundColor: CustomColors.statusInfo,
+                                      foregroundColor: Colors.white,
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Align(
+                                          alignment: Alignment.center,
+                                          child: Icon(
+                                            CupertinoIcons.delete,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          "Delete",
+                                          style: TextStyle(fontSize: 15),
+                                        ),
+                                      ],
+                                    ),
+                                    onPressed: () => removeProfileImage(),
+                                    // onPressed: () => pickImage(ImageSource.camera, context),
+                                  ),
                               ],
                             ),
-                            // onPressed: () => pickImage(ImageSource.gallery, context),
-                            onPressed: () => pickImage(),
-                          ),
-                        ),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            backgroundColor: CustomColors.statusInfo,
-                            foregroundColor: Colors.white,
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Align(
-                                alignment: Alignment.center,
-                                child: Icon(CupertinoIcons.photo_camera, color: Colors.white, size: 20),
+                          if (pickedImage != null && editingPicture)
+                            ElevatedButton(
+                              onPressed: () {
+                                if (pickedImage != null) {
+                                  uploadProfileImage(_providerUserProfile.uid);
+                                }
+                                setState(() {
+                                  editingPicture = false;
+                                });
+                              },
+                              child: const Text("Upload Image"),
+                            ),
+                          ///////////////////////////////////////////////////////////////////////
+                          // First Name Text Field
+                          ///////////////////////////////////////////////////////////////////////
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: TextFormField(
+                              controller: _firstNameController,
+                              autofillHints: const [AutofillHints.givenName],
+                              autocorrect: false,
+                              textCapitalization: TextCapitalization.sentences,
+                              validator: (value) {
+                                if (value!.isEmpty) {
+                                  return 'Please enter a first name.';
+                                }
+                                return null;
+                              },
+                              onSaved: (value) {},
+                              keyboardType: TextInputType.name,
+                              decoration: InputDecoration(
+                                labelText: 'First Name',
                               ),
-                              SizedBox(width: 5),
-                              Text("Capture", style: TextStyle(fontSize: 15)),
+                            ),
+                          ),
+                          ///////////////////////////////////////////////////////////////////////
+                          // Last Name Text Field
+                          ///////////////////////////////////////////////////////////////////////
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: TextFormField(
+                              controller: _lastNameController,
+                              autofillHints: const [AutofillHints.familyName],
+                              autocorrect: false,
+                              textCapitalization: TextCapitalization.sentences,
+                              validator: (value) {
+                                if (value!.isEmpty) {
+                                  return 'Please enter a last name.';
+                                }
+                                return null;
+                              },
+                              onSaved: (value) {},
+                              keyboardType: TextInputType.name,
+                              decoration: InputDecoration(
+                                labelText: 'Last Name',
+                              ),
+                            ),
+                          ),
+                          ///////////////////////////////////////////////////////////////////////
+                          /// Continue Button and Cancel Button
+                          ///////////////////////////////////////////////////////////////////////
+                          Column(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 0,
+                                ),
+                                child: SizedBox(
+                                  width: widget.isAuth ? null : double.infinity,
+                                  child: ElevatedButton(
+                                    onPressed: () {
+                                      _trySubmit();
+                                    },
+                                    child: widget.isAuth
+                                        ? const Text("Submit")
+                                        : const Text("Update"),
+                                  ),
+                                ),
+                              ),
+                              if (widget.isAuth)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 0,
+                                  ),
+                                  child: TextButton(
+                                    onPressed: () => _providerAuth
+                                        .clearAuthedUserDetailsAndSignout(),
+                                    child: const Text("Log out"),
+                                  ),
+                                ),
                             ],
                           ),
-                          onPressed: () => takeImage(),
-                          // onPressed: () => pickImage(ImageSource.camera, context),
-                        ),
-                        if (_providerUserProfile.userImage != null)
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              backgroundColor: CustomColors.statusInfo,
-                              foregroundColor: Colors.white,
-                            ),
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Align(
-                                  alignment: Alignment.center,
-                                  child: Icon(CupertinoIcons.delete, color: Colors.white, size: 20),
-                                ),
-                                SizedBox(width: 5),
-                                Text("Delete", style: TextStyle(fontSize: 15)),
-                              ],
-                            ),
-                            onPressed: () => removeProfileImage(),
-                            // onPressed: () => pickImage(ImageSource.camera, context),
-                          ),
-                      ],
-                    ),
-                  if (pickedImage != null && editingPicture)
-                    ElevatedButton(
-                      onPressed: () {
-                        if (pickedImage != null) {
-                          uploadProfileImage(_providerUserProfile.uid);
-                        }
-                        setState(() {
-                          editingPicture = false;
-                        });
-                      },
-                      child: const Text("Upload Image"),
-                    ),
-                  ///////////////////////////////////////////////////////////////////////
-                  // First Name Text Field
-                  ///////////////////////////////////////////////////////////////////////
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: TextFormField(
-                      controller: _firstNameController,
-                      autofillHints: const [AutofillHints.givenName],
-                      autocorrect: false,
-                      textCapitalization: TextCapitalization.sentences,
-                      validator: (value) {
-                        if (value!.isEmpty) {
-                          return 'Please enter a first name.';
-                        }
-                        return null;
-                      },
-                      onSaved: (value) {},
-                      keyboardType: TextInputType.name,
-                      decoration: InputDecoration(labelText: 'First Name'),
-                    ),
-                  ),
-                  ///////////////////////////////////////////////////////////////////////
-                  // Last Name Text Field
-                  ///////////////////////////////////////////////////////////////////////
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: TextFormField(
-                      controller: _lastNameController,
-                      autofillHints: const [AutofillHints.familyName],
-                      autocorrect: false,
-                      textCapitalization: TextCapitalization.sentences,
-                      validator: (value) {
-                        if (value!.isEmpty) {
-                          return 'Please enter a last name.';
-                        }
-                        return null;
-                      },
-                      onSaved: (value) {},
-                      keyboardType: TextInputType.name,
-                      decoration: InputDecoration(labelText: 'Last Name'),
-                    ),
-                  ),
-                  ///////////////////////////////////////////////////////////////////////
-                  /// Continue Button and Cancel Button
-                  ///////////////////////////////////////////////////////////////////////
-                  Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 0),
-                        child: ElevatedButton(
-                          onPressed: () {
-                            _trySubmit();
-                          },
-                          child: widget.isAuth ? const Text("Submit") : const Text("Update"),
-                        ),
+                        ],
                       ),
-                      if (widget.isAuth)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 0),
-                          child: TextButton(
-                            onPressed: () => _providerAuth.clearAuthedUserDetailsAndSignout(),
-                            child: const Text("Log out"),
-                          ),
-                        ),
-                    ],
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
           ),

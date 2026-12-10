@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/weather_data.dart';
+import '../../theme/colors.dart';
 
 class WidgetWeatherCard extends StatelessWidget {
   const WidgetWeatherCard({
@@ -14,9 +15,10 @@ class WidgetWeatherCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDarkMode ? CustomColors.darkGold : CustomColors.gold;
 
     return FutureBuilder<WeatherData>(
-
       future: weatherFuture,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
@@ -39,7 +41,7 @@ class WidgetWeatherCard extends StatelessWidget {
                   ),
                 ),
               ],
-              ),
+            ),
           );
         }
 
@@ -51,20 +53,19 @@ class WidgetWeatherCard extends StatelessWidget {
                 child: CircularProgressIndicator(color: Colors.white),
               ),
             ),
-            );
+          );
         }
 
-          final weather = snapshot.data!;
-         return _WeatherPanel(
+        final weather = snapshot.data!;
+        return _WeatherPanel(
           child: Column(
-
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.location_on_outlined,
-                    color: Colors.white70,
+                    color: accentColor,
                     size: 18,
                   ),
                   const SizedBox(width: 4),
@@ -75,28 +76,27 @@ class WidgetWeatherCard extends StatelessWidget {
                     ),
                   ),
 
-                  const Text(
+                  Text(
                     'CURRENT WEATHER',
                     style: TextStyle(
-                      color: Colors.white70,
+                      color: accentColor,
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 1,
                     ),
-                     ),
-                  ],
+                  ),
+                ],
               ),
 
               const SizedBox(height: 12),
 
               Row(
-
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Icon(
                     _weatherIcon(weather.weatherCode),
-                    color: Colors.white,
-                      size: 42,
+                    color: accentColor,
+                    size: 42,
                   ),
                   const SizedBox(width: 12),
                   Text(
@@ -110,14 +110,13 @@ class WidgetWeatherCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                     Expanded(
+                  Expanded(
                     child: Text(
                       weather.description,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 17,
                         fontWeight: FontWeight.w500,
-
                       ),
                     ),
                   ),
@@ -126,7 +125,7 @@ class WidgetWeatherCard extends StatelessWidget {
               const SizedBox(height: 12),
               Wrap(
                 spacing: 18,
-                  runSpacing: 6,
+                runSpacing: 6,
                 children: [
                   _WeatherDetail(
                     icon: Icons.thermostat_outlined,
@@ -135,7 +134,6 @@ class WidgetWeatherCard extends StatelessWidget {
                   _WeatherDetail(
                     icon: Icons.water_drop_outlined,
                     label: '${weather.humidity}% humidity',
-
                   ),
                   _WeatherDetail(
                     icon: Icons.air,
@@ -143,19 +141,17 @@ class WidgetWeatherCard extends StatelessWidget {
                   ),
                 ],
               ),
-             ],
+            ],
           ),
-
-
-          );
-          },
-         );
+        );
+      },
+    );
   }
 
   IconData _weatherIcon(int code) {
     if (code == 0) return Icons.wb_sunny_outlined;
-      if (code <= 3) return Icons.cloud_queue_outlined;
-      if (code == 45 || code == 48) return Icons.cloud_outlined;
+    if (code <= 3) return Icons.cloud_queue_outlined;
+    if (code == 45 || code == 48) return Icons.cloud_outlined;
     if (code >= 71 && code <= 77) return Icons.ac_unit;
     if (code >= 95) return Icons.thunderstorm_outlined;
     return Icons.water_drop_outlined;
@@ -163,7 +159,6 @@ class WidgetWeatherCard extends StatelessWidget {
 }
 
 class _WeatherPanel extends StatelessWidget {
-
   const _WeatherPanel({required this.child});
 
   final Widget child;
@@ -171,21 +166,23 @@ class _WeatherPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-
       width: double.infinity,
-
 
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF174A5B), Color(0xFF022A3A)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        color: Theme.of(context).brightness == Brightness.dark
+            ? CustomColors.darkNavy
+            : CustomColors.navy,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color:
+              (Theme.of(context).brightness == Brightness.dark
+                      ? CustomColors.darkGold
+                      : CustomColors.gold)
+                  .withValues(alpha: 0.3),
         ),
       ),
       child: child,
-
     );
   }
 }
