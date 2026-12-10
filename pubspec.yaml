@@ -35,6 +35,7 @@ dependencies:
   http: ^1.6.0
   firebase_app_check: ^0.4.9
   calendar_date_picker2: ^2.0.1
+  confetti: ^0.8.0
 
 # -----------------------------------------------------------------------
 # Dev Dependencies

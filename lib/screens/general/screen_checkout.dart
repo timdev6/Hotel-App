@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:csc322_starter_app/db_helpers/firestore_keys.dart';
 import 'package:csc322_starter_app/models/room_data.dart';
 import 'package:csc322_starter_app/providers/provider_primary_bottom_nav_tab_index.dart';
+import 'package:csc322_starter_app/widgets/general/widget_confetti_celebration.dart';
 
 class ScreenCheckout extends ConsumerStatefulWidget {
   const ScreenCheckout({
@@ -34,8 +35,7 @@ class _ScreenCheckoutState extends ConsumerState<ScreenCheckout> {
   bool _includeTip = false;
   bool _isCheckingOut = false;
 
-  double get _tax =>
-      _roundToCents((widget.subtotal + _cleaningFee) * _taxRate);
+  double get _tax => _roundToCents((widget.subtotal + _cleaningFee) * _taxRate);
 
   double get _tip =>
       _includeTip ? _roundToCents(widget.subtotal * _tipRate) : 0;
@@ -94,29 +94,44 @@ class _ScreenCheckoutState extends ConsumerState<ScreenCheckout> {
       }
 
       if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Booking confirmed!'),
-        content: Text(
-          'Your booking has been confirmed. You earned $pointsEarned points.',
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              if (mounted) {
-                ref
-                    .read(providerPrimaryBottomNavTabIndex.notifier)
-                    .selectTab(BottomNavSelection.HOME_SCREEN.index);
+      var confettiStarted = false;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) {
+          if (!confettiStarted) {
+            confettiStarted = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (dialogContext.mounted) {
+                showConfettiCelebration(
+                  dialogContext,
+                  duration: const Duration(seconds: 3),
+                );
               }
-            },
-            child: const Text('Go to Home'),
-          ),
-        ],
-      ),
-    );
+            });
+          }
+
+          return AlertDialog(
+            title: const Text('Booking confirmed!'),
+            content: Text(
+              'Your booking has been confirmed. You earned $pointsEarned points.',
+            ),
+            actions: [
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  if (mounted) {
+                    ref
+                        .read(providerPrimaryBottomNavTabIndex.notifier)
+                        .selectTab(BottomNavSelection.HOME_SCREEN.index);
+                  }
+                },
+                child: const Text('Go to Home'),
+              ),
+            ],
+          );
+        },
+      );
     } on FirebaseException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -179,9 +194,7 @@ class _ScreenCheckoutState extends ConsumerState<ScreenCheckout> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
-                    Text(
-                      '\$${widget.room.price.toStringAsFixed(2)} / night',
-                    ),
+                    Text('\$${widget.room.price.toStringAsFixed(2)} / night'),
                     const SizedBox(height: 8),
                     Text('${widget.nightsStayed} nights'),
                     const SizedBox(height: 8),
@@ -213,7 +226,9 @@ class _ScreenCheckoutState extends ConsumerState<ScreenCheckout> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: _isCheckingOut ? null : _askAboutTip,
-                    child: Text(_isCheckingOut ? 'Checking out...' : 'checkout'),
+                    child: Text(
+                      _isCheckingOut ? 'Checking out...' : 'checkout',
+                    ),
                   ),
                 ),
               ],

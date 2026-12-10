@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:csc322_starter_app/db_helpers/firestore_keys.dart';
 import 'package:csc322_starter_app/models/restaurant_data.dart';
+import 'package:csc322_starter_app/widgets/general/widget_confetti_celebration.dart';
 
 class ScreenReserve extends StatefulWidget {
   const ScreenReserve({super.key, required this.restaurant});
@@ -56,6 +57,7 @@ class _ScreenReserveState extends State<ScreenReserve> {
       });
 
       if (!mounted) return;
+      showConfettiCelebration(context);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Table reserved for 100 points.')),
       );
