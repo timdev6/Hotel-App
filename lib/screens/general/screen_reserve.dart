@@ -176,7 +176,7 @@ class _ScreenReserveState extends State<ScreenReserve> {
               child: ElevatedButton(
                 onPressed: _isReserving ? null : _reserve,
                 child: Text(
-                  _isReserving ? 'Reserving...' : 'reserve 100 points',
+                  _isReserving ? 'Reserving...' : 'Reserve 100 points',
                 ),
               ),
             ),

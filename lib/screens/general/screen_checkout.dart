@@ -227,7 +227,7 @@ class _ScreenCheckoutState extends ConsumerState<ScreenCheckout> {
                   child: ElevatedButton(
                     onPressed: _isCheckingOut ? null : _askAboutTip,
                     child: Text(
-                      _isCheckingOut ? 'Checking out...' : 'checkout',
+                      _isCheckingOut ? 'Checking out...' : 'Checkout',
                     ),
                   ),
                 ),
