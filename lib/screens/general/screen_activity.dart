@@ -1,23 +1,31 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:csc322_starter_app/db_helpers/firestore_keys.dart';
+
 import 'package:csc322_starter_app/providers/provider_user_profile.dart';
+
+
+//activity screen for hotel app final
 
 class ScreenActivity extends ConsumerWidget {
   const ScreenActivity({super.key});
 
-  static const routeName = '/activity';
+
+    static const routeName = '/activity';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+    Widget build(BuildContext context, WidgetRef ref) {
     final userId = ref.watch(providerUserProfile).profile.uid;
     if (userId.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: const Text('My Activity')),
         body: const Center(child: Text('No activity yet.')),
       );
-    }
+       }
 
     final userRef = FirebaseFirestore.instance
         .collection(FS_COL_IC_USER_PROFILES)
@@ -32,7 +40,7 @@ class ScreenActivity extends ConsumerWidget {
             return const Center(child: Text('Could not load your activity.'));
           }
           if (bookingsSnapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+             return const Center(child: CircularProgressIndicator());
           }
 
           return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -45,14 +53,14 @@ class ScreenActivity extends ConsumerWidget {
               }
               if (diningSnapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
-              }
+               }
 
               final activities = [
                 for (final booking
                     in bookingsSnapshot.data?.docs ??
                         <QueryDocumentSnapshot<Map<String, dynamic>>>[])
                   _ActivityEntry.fromBooking(booking),
-                for (final reservation
+                 for (final reservation
                     in diningSnapshot.data?.docs ??
                         <QueryDocumentSnapshot<Map<String, dynamic>>>[])
                   _ActivityEntry.fromDiningReservation(reservation),
@@ -69,37 +77,37 @@ class ScreenActivity extends ConsumerWidget {
                     const SizedBox(height: 8),
                 itemBuilder: (context, index) => _ActivityTile(
                   key: ValueKey(
-                    '${activities[index].kind.name}_${activities[index].id}',
+                       '${activities[index].kind.name}_${activities[index].id}',
                   ),
                   activity: activities[index],
                 ),
-              );
-            },
-          );
-        },
-      ),
-    );
+                  );
+                 },
+               );
+              },
+           ),
+        );
   }
 }
 
 enum _ActivityKind { roomBooking, diningReservation }
 
-class _ActivityEntry {
+    class _ActivityEntry {
   const _ActivityEntry({
     required this.id,
     required this.kind,
     required this.placeId,
     required this.activityDate,
     required this.sortDate,
-    this.checkOutDate,
-  });
+     this.checkOutDate,
+   });
 
   final String id;
-  final _ActivityKind kind;
-  final String placeId;
-  final Timestamp activityDate;
-  final Timestamp sortDate;
-  final Timestamp? checkOutDate;
+   final _ActivityKind kind;
+   final String placeId;
+   final Timestamp activityDate;
+   final Timestamp sortDate;
+   final Timestamp? checkOutDate;
 
   factory _ActivityEntry.fromBooking(
     QueryDocumentSnapshot<Map<String, dynamic>> booking,
@@ -115,11 +123,11 @@ class _ActivityEntry {
       checkOutDate: data['checkOutDate'] as Timestamp?,
       sortDate: data['createdAt'] as Timestamp? ?? checkIn,
     );
-  }
+    }
 
   factory _ActivityEntry.fromDiningReservation(
     QueryDocumentSnapshot<Map<String, dynamic>> reservation,
-  ) {
+    ) {
     final data = reservation.data();
     final reservationDate =
         data['reservationDate'] as Timestamp? ?? Timestamp(0, 0);
@@ -131,7 +139,7 @@ class _ActivityEntry {
       activityDate: reservationDate,
       sortDate: data['createdAt'] as Timestamp? ?? reservationDate,
     );
-  }
+    }
 }
 
 class _ActivityTile extends StatelessWidget {
@@ -163,15 +171,15 @@ class _ActivityTile extends StatelessWidget {
     final checkOutDate = activity.checkOutDate;
     final subtitle = isRoomBooking && checkOutDate != null
         ? 'Room booking · $activityDate – '
-              '${localizations.formatMediumDate(_localDate(checkOutDate))}'
-        : isRoomBooking
-        ? 'Room booking · $activityDate'
-        : 'Dining reservation · $activityDate';
+                  '${localizations.formatMediumDate(_localDate(checkOutDate))}'
+           : isRoomBooking
+            ? 'Room booking · $activityDate'
+            : 'Dining reservation · $activityDate';
 
     return Card(
-      child: FutureBuilder<Map<String, dynamic>?>(
-        future: placeFuture,
-        builder: (context, snapshot) {
+          child: FutureBuilder<Map<String, dynamic>?>(
+            future: placeFuture,
+           builder: (context, snapshot) {
           final placeName = snapshot.hasError
               ? 'Details unavailable'
               : snapshot.data?['name'] as String? ??
@@ -180,7 +188,7 @@ class _ActivityTile extends StatelessWidget {
                         : 'Details unavailable');
 
           return ListTile(
-            leading: Icon(
+              leading: Icon(
               isRoomBooking ? Icons.hotel_outlined : Icons.restaurant_outlined,
             ),
             title: Text(placeName),
